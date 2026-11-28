@@ -22,140 +22,155 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-// Palette based on beer colors, built from four seeds and one extra color:
+// Palette based on beer colors. Beer styles use the color of their typical SRM (Standard
+// Reference Method) value; HCT values are hue, chroma and tone as Material Color Utilities
+// computes them.
 //
-// - Primary: beer gold (#F28E1C), nudged toward amber (#FFB300) so tone 80 reads as gold, not
-//   peach.
-// - Light primary: amber copper (#B25B00; HCT hue 55°, tone 48, the most chroma sRGB allows).
-//   At tone 40 the gold seed turns khaki-brown, and darker ambers look brown. Tone 48 is about
-//   the lightest at which white text on it, and it as text on the foam surface, still reach
-//   4.5:1; hue 55° keeps a little margin on both contrast (4.55:1 on the surface) and the
-//   distance from the error red (CIEDE2000 18.7, the test needs 15). The dark inversePrimary,
-//   shown on the light inverse surface, needs a darker tone, so it uses the same hue at #9E5000.
-//   The other primary roles keep the gold palette.
-// - Secondary: soft straw (HCT hue 85°, chroma 16): pale lager straw with little chroma, so tonal
-//   buttons, keypads and selections stay calm and the primary stands out. It replaces a saturated
-//   golden lager whose dark tones turned khaki.
-// - Tertiary: roasted malt (#8D6E63), shifted to a coffee-brown hue with a little more chroma so
-//   it stays clearly distinct from the error reds, which share its reddish hue.
-// - Neutrals: warm foam cream (light) and stout (dark), with a slight gold tint.
-// - Error: the Material 3 default reds, so warnings never blend with the beer palette.
+// - Primary: two beers used crosswise, each always with the same content color.
+//   - Bock (SRM 18, #A63E00, HCT 42/62/40) with foam (#FFF8F3) on it: 6.0:1.
+//   - Tripel (SRM 6, #F8A600, HCT 74/59/74) with stout (#18120D) on it: 9.2:1.
+//   The light scheme uses bock as primary and tripel as primaryContainer; the dark scheme swaps
+//   them, and each inversePrimary is the other scheme's primary. The brand then reads the same
+//   in both themes. This departs from the Material 3 tones on purpose: the light container is a
+//   bright gold (tone 74, not 90) that stays visible in sunlight, and the dark container is the
+//   rich bock copper (tone 40, not 30), since the generated tone-30 amber looked olive brown.
+// - Secondary: soft lager straw (#6E5C3B, HCT hue 83, chroma 18). Its low chroma keeps tonal
+//   buttons, keypads and selections calm next to the primary.
+// - Tertiary: dry-hop sage (#566426, HCT hue 123, chroma 34). Green is the one beer hue that is
+//   neither amber nor red, so tertiary accents never look like the primary or like an error.
+//   Amber, brown and red tertiaries were tried and failed one way or the other.
+// - Neutrals: warm foam (light) and stout (dark). Content on the brand colors uses foam or stout.
+// - Error: kriek cherry (#8B1E3F, HCT hue 7, tone 31). Its hue leans to crimson and it sits nine
+//   tones below bock, so the two stay apart even in daylight, where hue washes out first; the
+//   hibiscus red it replaced (#A4243B) looked like bock on a tablet. The pale and dark error roles
+//   are its tonal palette.
 //
-// Each seed gives a tonal palette (CIELAB lightness = Material "tone", seed hue and chroma kept
-// within the sRGB gamut), and every role uses the Material 3 baseline tone for it: e.g. primary
-// is tone 80 in dark and secondary tone 40 in light. The light primary (tone 48) is the exception
-// described above. Every role is set, so no default purple-tinted color leaks in. The fixed roles
-// (primaryFixed and the like) are the same in both schemes, as Material defines them: tones 90
-// (fixed), 80 (fixed dim), 10 (on fixed) and 30 (on fixed variant) of each palette. Light
-// surfaces show the bright gold through primaryContainer (tone 80) because white text on the
-// bright gold itself would be unreadable.
+// Each seed gives a tonal palette (CIELAB lightness = Material "tone"), and the roles not named
+// above use the Material 3 baseline tone for them: e.g. secondary is tone 40 in light and 80 in
+// dark. The inverse surfaces keep the baseline tones (20 and 90), so a snackbar never glares on
+// the dark scheme at night. The fixed roles (primaryFixed and the like) are the same in both
+// schemes, as Material defines them: tones 90 (fixed), 80 (fixed dim), 10 (on fixed) and 30
+// (on fixed variant) of each palette. Every role is set, so no default purple-tinted color leaks
+// in.
 //
 // BeerColorSchemeTest checks that every content color reaches WCAG AA contrast (4.5:1) on its
 // background, that every brand color stays clearly distinct from its error counterpart, and that
 // no role is left at its Material default.
 
-/** Light scheme: amber copper, soft straw and malt on foam cream. */
+/** Bock (SRM 18): the light primary and the dark primary container. Takes [FOAM] content. */
+private val BOCK = Color(0xFFA63E00)
+
+/** Tripel (SRM 6): the dark primary and the light primary container. Takes [STOUT] content. */
+private val TRIPEL = Color(0xFFF8A600)
+
+/** Foam: the light surface, and the content color on bock and the light brand colors. */
+private val FOAM = Color(0xFFFFF8F3)
+
+/** Stout: the dark surface, and the content color on tripel and the dark brand colors. */
+private val STOUT = Color(0xFF18120D)
+
+/** Light scheme: bock copper and tripel gold, soft straw and dry-hop sage on foam. */
 internal val LightBeerColorScheme: ColorScheme = lightColorScheme(
-    primary = Color(0xFFB25B00),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFFFB950),
-    onPrimaryContainer = Color(0xFF271900),
-    inversePrimary = Color(0xFFFFB950),
-    secondary = Color(0xFF6C5C3F),
-    onSecondary = Color(0xFFFFFFFF),
+    primary = BOCK,
+    onPrimary = FOAM,
+    primaryContainer = TRIPEL,
+    onPrimaryContainer = STOUT,
+    inversePrimary = TRIPEL,
+    secondary = Color(0xFF6E5C3B),
+    onSecondary = FOAM,
     secondaryContainer = Color(0xFFF5E0BB),
-    onSecondaryContainer = Color(0xFF241A04),
-    tertiary = Color(0xFF725A3C),
-    onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFFDDDBA),
-    onTertiaryContainer = Color(0xFF271900),
-    background = Color(0xFFFFF8F3),
-    onBackground = Color(0xFF1F1B16),
-    surface = Color(0xFFFFF8F3),
-    onSurface = Color(0xFF1F1B16),
-    surfaceVariant = Color(0xFFEFE0D2),
-    onSurfaceVariant = Color(0xFF50453A),
-    surfaceTint = Color(0xFFB25B00),
-    inverseSurface = Color(0xFF352F2B),
-    inverseOnSurface = Color(0xFFF7EFE9),
-    error = Color(0xFFBA1A1A),
-    onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFFFDAD6),
-    onErrorContainer = Color(0xFF410002),
-    outline = Color(0xFF827569),
-    outlineVariant = Color(0xFFD3C4B7),
+    onSecondaryContainer = Color(0xFF271900),
+    tertiary = Color(0xFF566426),
+    onTertiary = FOAM,
+    tertiaryContainer = Color(0xFFD8EAA8),
+    onTertiaryContainer = Color(0xFF181E00),
+    background = Color(0xFFFFF8F5),
+    onBackground = Color(0xFF211A17),
+    surface = FOAM,
+    onSurface = Color(0xFF211A17),
+    surfaceVariant = Color(0xFFF2DFD7),
+    onSurfaceVariant = Color(0xFF53433D),
+    surfaceTint = BOCK,
+    inverseSurface = Color(0xFF362F2C),
+    inverseOnSurface = Color(0xFFF9EFEB),
+    error = Color(0xFF8B1E3F),
+    onError = FOAM,
+    errorContainer = Color(0xFFFFD9DF),
+    onErrorContainer = Color(0xFF3F0015),
+    outline = Color(0xFF85736D),
+    outlineVariant = Color(0xFFD6C3BB),
     scrim = Color(0xFF000000),
-    surfaceBright = Color(0xFFFFF8F3),
-    surfaceDim = Color(0xFFE0D9D3),
+    surfaceBright = FOAM,
+    surfaceDim = Color(0xFFE2D8D4),
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFFAF2EC),
-    surfaceContainer = Color(0xFFF4EDE7),
-    surfaceContainerHigh = Color(0xFFEEE7E1),
-    surfaceContainerHighest = Color(0xFFE8E1DB),
-    primaryFixed = Color(0xFFFFDDB5),
-    primaryFixedDim = Color(0xFFFFB950),
-    onPrimaryFixed = Color(0xFF271900),
-    onPrimaryFixedVariant = Color(0xFF624000),
+    surfaceContainerLow = Color(0xFFFCF2EE),
+    surfaceContainer = Color(0xFFF6ECE8),
+    surfaceContainerHigh = Color(0xFFF0E6E2),
+    surfaceContainerHighest = Color(0xFFEAE0DD),
+    primaryFixed = Color(0xFFFFDCC6),
+    primaryFixedDim = Color(0xFFFFB689),
+    onPrimaryFixed = Color(0xFF311300),
+    onPrimaryFixedVariant = Color(0xFF733600),
     secondaryFixed = Color(0xFFF5E0BB),
     secondaryFixedDim = Color(0xFFD8C4A0),
-    onSecondaryFixed = Color(0xFF241A04),
-    onSecondaryFixedVariant = Color(0xFF53452A),
-    tertiaryFixed = Color(0xFFFDDDBA),
-    tertiaryFixedDim = Color(0xFFE0C19F),
-    onTertiaryFixed = Color(0xFF271900),
-    onTertiaryFixedVariant = Color(0xFF594326),
+    onSecondaryFixed = Color(0xFF271900),
+    onSecondaryFixedVariant = Color(0xFF554424),
+    tertiaryFixed = Color(0xFFD8EAA8),
+    tertiaryFixedDim = Color(0xFFBCCE8D),
+    onTertiaryFixed = Color(0xFF181E00),
+    onTertiaryFixedVariant = Color(0xFF3F4C09),
 )
 
-/** Dark scheme: beer gold, soft straw and malt on stout. */
+/** Dark scheme: tripel gold and bock copper, straw and dry-hop sage on stout. */
 internal val DarkBeerColorScheme: ColorScheme = darkColorScheme(
-    primary = Color(0xFFFFB950),
-    onPrimary = Color(0xFF442C00),
-    primaryContainer = Color(0xFF624000),
-    onPrimaryContainer = Color(0xFFFFDDB5),
-    inversePrimary = Color(0xFF9E5000),
+    primary = TRIPEL,
+    onPrimary = STOUT,
+    primaryContainer = BOCK,
+    onPrimaryContainer = FOAM,
+    inversePrimary = BOCK,
     secondary = Color(0xFFD8C4A0),
-    onSecondary = Color(0xFF3B2F15),
-    secondaryContainer = Color(0xFF53452A),
+    onSecondary = STOUT,
+    secondaryContainer = Color(0xFF554424),
     onSecondaryContainer = Color(0xFFF5E0BB),
-    tertiary = Color(0xFFE0C19F),
-    onTertiary = Color(0xFF402D11),
-    tertiaryContainer = Color(0xFF594326),
-    onTertiaryContainer = Color(0xFFFDDDBA),
-    background = Color(0xFF18120D),
-    onBackground = Color(0xFFE8E1DB),
-    surface = Color(0xFF18120D),
-    onSurface = Color(0xFFE8E1DB),
-    surfaceVariant = Color(0xFF50453A),
-    onSurfaceVariant = Color(0xFFD3C4B7),
-    surfaceTint = Color(0xFFFFB950),
-    inverseSurface = Color(0xFFE8E1DB),
-    inverseOnSurface = Color(0xFF352F2B),
-    error = Color(0xFFFFB4AB),
-    onError = Color(0xFF690005),
-    errorContainer = Color(0xFF93000A),
-    onErrorContainer = Color(0xFFFFDAD6),
-    outline = Color(0xFF9C8E82),
-    outlineVariant = Color(0xFF50453A),
+    tertiary = Color(0xFFBCCE8D),
+    onTertiary = STOUT,
+    tertiaryContainer = Color(0xFF3F4C09),
+    onTertiaryContainer = Color(0xFFD8EAA8),
+    background = Color(0xFF17130E),
+    onBackground = Color(0xFFE8E2DA),
+    surface = STOUT,
+    onSurface = Color(0xFFE8E2DA),
+    surfaceVariant = Color(0xFF4F4539),
+    onSurfaceVariant = Color(0xFFD0C5B6),
+    surfaceTint = TRIPEL,
+    inverseSurface = Color(0xFFE8E2DA),
+    inverseOnSurface = Color(0xFF34302A),
+    error = Color(0xFFFFB2BE),
+    onError = Color(0xFF660027),
+    errorContainer = Color(0xFF871A3C),
+    onErrorContainer = Color(0xFFFFD9DF),
+    outline = Color(0xFF9A8F81),
+    outlineVariant = Color(0xFF4F4539),
     scrim = Color(0xFF000000),
-    surfaceBright = Color(0xFF3E3834),
-    surfaceDim = Color(0xFF18120D),
-    surfaceContainerLowest = Color(0xFF140D05),
+    surfaceBright = Color(0xFF3D3833),
+    surfaceDim = STOUT,
+    surfaceContainerLowest = Color(0xFF110E09),
     surfaceContainerLow = Color(0xFF1F1B16),
-    surfaceContainer = Color(0xFF231F1A),
-    surfaceContainerHigh = Color(0xFF2E2925),
-    surfaceContainerHighest = Color(0xFF39342F),
-    primaryFixed = Color(0xFFFFDDB5),
-    primaryFixedDim = Color(0xFFFFB950),
-    onPrimaryFixed = Color(0xFF271900),
-    onPrimaryFixedVariant = Color(0xFF624000),
+    surfaceContainer = Color(0xFF231F19),
+    surfaceContainerHigh = Color(0xFF2E2924),
+    surfaceContainerHighest = Color(0xFF39342E),
+    primaryFixed = Color(0xFFFFDCC6),
+    primaryFixedDim = Color(0xFFFFB689),
+    onPrimaryFixed = Color(0xFF311300),
+    onPrimaryFixedVariant = Color(0xFF733600),
     secondaryFixed = Color(0xFFF5E0BB),
     secondaryFixedDim = Color(0xFFD8C4A0),
-    onSecondaryFixed = Color(0xFF241A04),
-    onSecondaryFixedVariant = Color(0xFF53452A),
-    tertiaryFixed = Color(0xFFFDDDBA),
-    tertiaryFixedDim = Color(0xFFE0C19F),
-    onTertiaryFixed = Color(0xFF271900),
-    onTertiaryFixedVariant = Color(0xFF594326),
+    onSecondaryFixed = Color(0xFF271900),
+    onSecondaryFixedVariant = Color(0xFF554424),
+    tertiaryFixed = Color(0xFFD8EAA8),
+    tertiaryFixedDim = Color(0xFFBCCE8D),
+    onTertiaryFixed = Color(0xFF181E00),
+    onTertiaryFixedVariant = Color(0xFF3F4C09),
 )
 
 /**
