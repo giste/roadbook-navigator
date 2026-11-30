@@ -209,9 +209,6 @@ internal fun MapManagerContent(
                             modifier = Modifier
                                 .size(GisteTheme.dimensions.minTouchTarget)
                                 .testTag(MapManagerTestTags.UPDATE_ALL),
-                            colors = IconButtonDefaults.iconButtonColors(
-                                contentColor = MaterialTheme.colorScheme.primary,
-                            ),
                         ) {
                             Icon(painter = painterResource(R.drawable.map_ic_update), contentDescription = null)
                         }
@@ -377,7 +374,6 @@ private fun MapFileRow(
                 Text(
                     text = file.folder,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             failure?.let { reason ->
@@ -493,7 +489,6 @@ private fun ManagerMessage(text: String, modifier: Modifier = Modifier) {
     Box(modifier = modifier.padding(GisteTheme.dimensions.spacingMedium), contentAlignment = Alignment.Center) {
         Text(
             text = text,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
         )

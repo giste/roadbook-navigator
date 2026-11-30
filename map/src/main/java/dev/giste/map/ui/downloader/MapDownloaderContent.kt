@@ -36,7 +36,6 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -166,7 +165,6 @@ internal fun MapDownloaderContent(
                             Text(
                                 text = state.folder.toString(),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
@@ -301,7 +299,6 @@ private fun FolderRow(folder: RemoteMapEntry.Folder, onOpen: () -> Unit, modifie
         Icon(
             painter = painterResource(R.drawable.map_ic_folder),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
         )
         Text(text = folder.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
     }
@@ -342,7 +339,6 @@ private fun MapFileRow(
                 Text(
                     text = day.format(),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             failure?.let { reason ->
@@ -400,14 +396,12 @@ private fun MapFileAction(
                 painter = painterResource(R.drawable.map_ic_installed),
                 contentDescription = null,
                 modifier = Modifier.testTag(MapDownloaderTestTags.INSTALLED),
-                tint = MaterialTheme.colorScheme.primary,
             )
             failed -> RetryDownloadButton(onClick = onDownload)
             outdated -> UpdateMapButton(onClick = onDownload)
             else -> IconButton(
                 onClick = onDownload,
                 modifier = Modifier.size(size).testTag(MapDownloaderTestTags.DOWNLOAD),
-                colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.primary),
             ) {
                 Icon(painter = painterResource(R.drawable.map_ic_download), contentDescription = null)
             }
@@ -459,7 +453,6 @@ private fun DownloaderMessage(text: String, modifier: Modifier = Modifier) {
 private fun MessageText(text: String) {
     Text(
         text = text,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.titleMedium,
         textAlign = TextAlign.Center,
     )

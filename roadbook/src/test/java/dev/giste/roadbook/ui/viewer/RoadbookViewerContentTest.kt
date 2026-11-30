@@ -224,16 +224,16 @@ class RoadbookViewerContentTest {
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun importButton_appTheme_isInThePrimaryColor() {
-        var primary = Color.Unspecified
+    fun importButton_appTheme_isInThePrimaryContainerColor() {
+        var primaryContainer = Color.Unspecified
         rule.setContent {
             GisteTheme {
-                primary = MaterialTheme.colorScheme.primary
+                primaryContainer = MaterialTheme.colorScheme.primaryContainer
                 ImportButtonOnly(RoadbookStyle.APP_THEME)
             }
         }
 
-        assertEquals(primary, importButtonColor())
+        assertEquals(primaryContainer, importButtonColor())
     }
 
     @Test

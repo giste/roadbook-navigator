@@ -298,11 +298,11 @@ class MapViewerContentTest {
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun mapViewerContent_manageButton_isARoundedSquareInThePrimaryColor() {
-        var primary = Color.Unspecified
+    fun mapViewerContent_manageButton_isARoundedSquareInThePrimaryContainerColor() {
+        var primaryContainer = Color.Unspecified
         rule.setContent {
             GisteTheme {
-                primary = MaterialTheme.colorScheme.primary
+                primaryContainer = MaterialTheme.colorScheme.primaryContainer
                 MapViewerContent(
                     state = ready,
                     modifier = Modifier.size(width = 300.dp, height = 200.dp),
@@ -318,7 +318,7 @@ class MapViewerContentTest {
         // reaches there at 8.2 dp, but inside the rounded corner of a floating action button.
         val inset = with(rule.density) { 8.dp.roundToPx() }
 
-        assertEquals(primary, pixels[inset, inset])
+        assertEquals(primaryContainer, pixels[inset, inset])
     }
 
     private companion object {

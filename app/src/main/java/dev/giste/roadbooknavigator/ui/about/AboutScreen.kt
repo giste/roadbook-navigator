@@ -301,12 +301,10 @@ private fun LinkRow(label: String, onClick: () -> Unit) {
         Text(
             text = label,
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
         )
         Icon(
             painter = painterResource(R.drawable.app_ic_open_in_new),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
         )
     }
 }
@@ -387,7 +385,6 @@ private fun SectionTitle(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleLarge,
-        color = MaterialTheme.colorScheme.primary,
     )
 }
 
@@ -397,7 +394,6 @@ private fun BodyText(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 

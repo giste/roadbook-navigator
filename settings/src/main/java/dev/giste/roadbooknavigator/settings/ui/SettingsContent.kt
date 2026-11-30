@@ -401,7 +401,6 @@ private fun SettingsSections(
         Text(
             text = stringResource(R.string.settings_landscape_side_column_description),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Stepper(
             value = stringResource(R.string.settings_percent, state.landscapeSideColumn.percent),
@@ -420,7 +419,6 @@ private fun SettingsSections(
         Text(
             text = stringResource(R.string.settings_portrait_distances_description),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Stepper(
             value = stringResource(R.string.settings_percent, state.portraitDistances.percent),
@@ -444,7 +442,6 @@ private fun SettingsSections(
             Text(
                 text = stringResource(R.string.settings_remote_keys_custom_hint),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         RemoteAction.entries.forEach { action ->
@@ -473,7 +470,6 @@ private fun SettingsSections(
         Text(
             text = stringResource(R.string.settings_short_distance_description),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Stepper(
             value = stringResource(
@@ -497,7 +493,6 @@ private fun SettingsSections(
         Text(
             text = stringResource(R.string.settings_map_zoom_description),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Stepper(
             value = stringResource(R.string.settings_map_zoom_level, state.mapZoomLevel.value),
@@ -516,7 +511,6 @@ private fun SettingsSections(
         Text(
             text = stringResource(R.string.settings_map_tilt_description),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Stepper(
             value = stringResource(R.string.settings_degrees, state.mapTilt.inDegrees.roundToInt()),
@@ -550,7 +544,6 @@ private fun SectionTitle(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleLarge,
-        color = MaterialTheme.colorScheme.primary,
     )
 }
 
@@ -726,7 +719,6 @@ private fun SwitchSetting(
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         // The row handles the taps, so the switch only shows the value.
