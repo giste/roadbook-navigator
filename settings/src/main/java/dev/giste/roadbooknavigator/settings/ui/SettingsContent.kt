@@ -58,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import dev.giste.core.ui.theme.GisteTheme
@@ -398,10 +399,7 @@ private fun SettingsSections(
             onRestore = onRestoreLandscapeSideColumn,
             restoreTag = SettingsTestTags.LANDSCAPE_SIDE_COLUMN_RESTORE,
         )
-        Text(
-            text = stringResource(R.string.settings_landscape_side_column_description),
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        SettingDescription(stringResource(R.string.settings_landscape_side_column_description))
         Stepper(
             value = stringResource(R.string.settings_percent, state.landscapeSideColumn.percent),
             canDecrease = state.canDecreaseLandscapeSideColumn,
@@ -416,10 +414,7 @@ private fun SettingsSections(
             onRestore = onRestorePortraitDistances,
             restoreTag = SettingsTestTags.PORTRAIT_DISTANCES_RESTORE,
         )
-        Text(
-            text = stringResource(R.string.settings_portrait_distances_description),
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        SettingDescription(stringResource(R.string.settings_portrait_distances_description))
         Stepper(
             value = stringResource(R.string.settings_percent, state.portraitDistances.percent),
             canDecrease = state.canDecreasePortraitDistances,
@@ -439,10 +434,7 @@ private fun SettingsSections(
         )
         SettingTitle(stringResource(R.string.settings_remote_keys_title))
         if (editable) {
-            Text(
-                text = stringResource(R.string.settings_remote_keys_custom_hint),
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            SettingDescription(stringResource(R.string.settings_remote_keys_custom_hint))
         }
         RemoteAction.entries.forEach { action ->
             KeyBinding(
@@ -467,10 +459,7 @@ private fun SettingsSections(
             onRestore = onRestoreShortDistanceThreshold,
             restoreTag = SettingsTestTags.SHORT_DISTANCE_THRESHOLD_RESTORE,
         )
-        Text(
-            text = stringResource(R.string.settings_short_distance_description),
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        SettingDescription(stringResource(R.string.settings_short_distance_description))
         Stepper(
             value = stringResource(
                 R.string.settings_distance_meters,
@@ -490,10 +479,7 @@ private fun SettingsSections(
             onRestore = onRestoreMapZoom,
             restoreTag = SettingsTestTags.MAP_ZOOM_RESTORE,
         )
-        Text(
-            text = stringResource(R.string.settings_map_zoom_description),
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        SettingDescription(stringResource(R.string.settings_map_zoom_description))
         Stepper(
             value = stringResource(R.string.settings_map_zoom_level, state.mapZoomLevel.value),
             canDecrease = state.canDecreaseMapZoom,
@@ -508,10 +494,7 @@ private fun SettingsSections(
             onRestore = onRestoreMapTilt,
             restoreTag = SettingsTestTags.MAP_TILT_RESTORE,
         )
-        Text(
-            text = stringResource(R.string.settings_map_tilt_description),
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        SettingDescription(stringResource(R.string.settings_map_tilt_description))
         Stepper(
             value = stringResource(R.string.settings_degrees, state.mapTilt.inDegrees.roundToInt()),
             canDecrease = state.canDecreaseMapTilt,
@@ -544,6 +527,8 @@ private fun SectionTitle(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleLarge,
+        color = MaterialTheme.colorScheme.primary,
+        fontWeight = FontWeight.Bold,
     )
 }
 
@@ -551,6 +536,16 @@ private fun SectionTitle(text: String) {
 @Composable
 private fun SettingTitle(text: String) {
     Text(text = text, style = MaterialTheme.typography.titleMedium)
+}
+
+/** What a setting does, or how to use it: muted, so the names stand out when scanning the screen. */
+@Composable
+private fun SettingDescription(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 /**
@@ -680,6 +675,12 @@ private fun <T> SegmentedChoices(
                 modifier = Modifier
                     .heightIn(min = GisteTheme.dimensions.minTouchTarget)
                     .then(if (tag != null) Modifier.testTag(tag) else Modifier),
+                // Without a check mark, the color alone marks the selected button, and the default
+                // secondaryContainer barely differs from the background in light mode.
+                colors = SegmentedButtonDefaults.colors(
+                    activeContainerColor = MaterialTheme.colorScheme.primary,
+                    activeContentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
                 icon = {},
             ) {
                 content(option)
@@ -716,10 +717,7 @@ private fun SwitchSetting(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(text = title, style = MaterialTheme.typography.titleMedium)
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            SettingDescription(description)
         }
         // The row handles the taps, so the switch only shows the value.
         Switch(checked = checked, onCheckedChange = null)
@@ -844,6 +842,8 @@ private fun Stepper(
         Text(
             text = value,
             style = MaterialTheme.typography.headlineSmall,
+            // As the selected choices and the switch: primary marks what is set.
+            color = MaterialTheme.colorScheme.primary,
             textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(min = dimensions.minTouchTarget * 2),
         )

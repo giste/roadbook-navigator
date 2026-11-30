@@ -18,12 +18,18 @@
 package dev.giste.roadbooknavigator.settings.ui
 
 import android.view.KeyEvent
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.text.TextLayoutResult
 import dev.giste.core.ui.theme.GisteTheme
 import dev.giste.roadbooknavigator.settings.RemoteAction
 import dev.giste.roadbooknavigator.settings.RemoteKey
@@ -46,9 +52,13 @@ class KeyCaptureDialogTest {
     private val captured = mutableListOf<Int>()
     private var dismissed = 0
 
+    /** The color scheme of the shown dialog, set by [show]. */
+    private lateinit var colorScheme: ColorScheme
+
     private fun show(currentKeys: Set<RemoteKey> = setOf(RemoteKey(KeyEvent.KEYCODE_F6))) {
         composeRule.setContent {
             GisteTheme {
+                colorScheme = MaterialTheme.colorScheme
                 KeyCaptureDialog(
                     action = RemoteAction.RESET_PARTIAL,
                     currentKeys = currentKeys,
@@ -71,6 +81,23 @@ class KeyCaptureDialogTest {
         composeRule.onNodeWithText("Reset partial").assertExists()
         composeRule.onNodeWithText("Press the key on your remote for this action.").assertExists()
         composeRule.onNodeWithText("Now: F6").assertExists()
+    }
+
+    @Test
+    fun keyCaptureDialog_texts_areMutedBelowTheTitle() {
+        show()
+
+        assertEquals(colorScheme.onSurface, textColor("Reset partial"))
+        assertEquals(colorScheme.onSurfaceVariant, textColor("Press the key on your remote for this action."))
+        assertEquals(colorScheme.onSurfaceVariant, textColor("Now: F6"))
+    }
+
+    /** The color [text] is drawn with. */
+    private fun textColor(text: String): Color {
+        val results = mutableListOf<TextLayoutResult>()
+        composeRule.onNodeWithText(text)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+        return results.single().layoutInput.style.color
     }
 
     @Test

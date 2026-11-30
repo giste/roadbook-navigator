@@ -18,13 +18,19 @@
 package dev.giste.roadbooknavigator.settings.ui
 
 import android.view.KeyEvent
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -38,6 +44,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import dev.giste.core.ui.theme.GisteTheme
@@ -62,6 +72,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "en-w411dp-h891dp")
@@ -71,6 +82,9 @@ class SettingsContentTest {
     val composeRule = createComposeRule()
 
     private val calls = mutableListOf<String>()
+
+    /** The color scheme of the shown screen, set by [show]. */
+    private lateinit var colorScheme: ColorScheme
 
     private val defaults = SettingsUiState.Loaded(
         themeMode = ThemeMode.SYSTEM,
@@ -105,6 +119,7 @@ class SettingsContentTest {
     private fun show(state: SettingsUiState) {
         composeRule.setContent {
             GisteTheme {
+                colorScheme = MaterialTheme.colorScheme
                 SettingsContent(
                     state = state,
                     onBack = { calls += "back" },
@@ -291,6 +306,80 @@ class SettingsContentTest {
             "Label centered at $labelCenter, button at $buttonCenter",
             abs((labelCenter - buttonCenter).value) < 1f,
         )
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun settingsContent_selectedChoice_isInThePrimaryColor() {
+        show(defaults)
+
+        val button = themeChoice(ThemeMode.SYSTEM).captureToImage().toPixelMap()
+
+        // Between the centered icon and the end of the button.
+        assertEquals(colorScheme.primary, button[button.width * 3 / 4, button.height / 2])
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun settingsContent_unselectedChoice_isInTheBackgroundColor() {
+        show(defaults)
+
+        val button = themeChoice(ThemeMode.LIGHT).captureToImage().toPixelMap()
+
+        // Not filled, so the background of the screen shows through.
+        assertEquals(colorScheme.background, button[button.width * 3 / 4, button.height / 2])
+    }
+
+    @Test
+    fun settingsContent_selectedChoice_labelIsInTheOnPrimaryColor() {
+        show(defaults)
+
+        assertEquals(colorScheme.onPrimary, text("App theme").style().color)
+    }
+
+    @Test
+    fun settingsContent_sectionTitles_areBoldAndInThePrimaryColor() {
+        show(defaults)
+
+        listOf("Appearance", "Dashboard", "Remote control", "Roadbook", "Map", "About").forEach { title ->
+            val style = text(title).style()
+            assertEquals(title, colorScheme.primary, style.color)
+            assertEquals(title, FontWeight.Bold, style.fontWeight)
+        }
+    }
+
+    @Test
+    fun settingsContent_descriptions_areMuted() {
+        show(custom)
+
+        listOf(
+            "Hide the status and navigation bars. Swipe from the edge of the screen to show them for a moment.",
+            "How much of the screen width the distances and the map take when the screen is wider than tall.",
+            "How much of the screen height the total and the partial take when the screen is taller than wide.",
+            "Tap an action's key to change it.",
+            "Waypoints closer than this to the previous one are highlighted.",
+            "How close the map is shown. Each level shows the ground twice as large as the one before.",
+            "How much the map leans towards the horizon. At 0° it looks straight down.",
+        ).forEach { description ->
+            assertEquals(description, colorScheme.onSurfaceVariant, text(description).style().color)
+        }
+    }
+
+    @Test
+    fun settingsContent_stepperValue_isInThePrimaryColor() {
+        show(defaults)
+
+        assertEquals(colorScheme.primary, text("60°").style().color)
+    }
+
+    /** The text node showing exactly [text], even inside a control that merges its texts. */
+    private fun text(text: String) = composeRule.onNode(hasText(text), useUnmergedTree = true)
+
+    /** The style this text is drawn with. */
+    private fun SemanticsNodeInteraction.style(): TextStyle {
+        val results = mutableListOf<TextLayoutResult>()
+        performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+        return results.single().layoutInput.style
     }
 
     @Test
