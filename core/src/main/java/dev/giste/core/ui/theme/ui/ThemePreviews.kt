@@ -75,21 +75,21 @@ private data class PaletteRole(
 
 /** The roles of [this] scheme in groups, with the pairs `BeerColorSchemeTest` checks. */
 private fun ColorScheme.paletteGroups(): List<Pair<String, List<PaletteRole>>> = listOf(
-    "Primary (beer gold)" to listOf(
+    "Primary (bock / tripel)" to listOf(
         PaletteRole("primary", primary, onPrimary, "onPrimary"),
         PaletteRole("primaryContainer", primaryContainer, onPrimaryContainer, "onPrimaryContainer"),
         PaletteRole("primary on surface", surface, primary, "primary"),
         PaletteRole("inversePrimary", inverseSurface, inversePrimary, "inversePrimary"),
     ),
-    "Secondary" to listOf(
+    "Secondary (lager straw)" to listOf(
         PaletteRole("secondary", secondary, onSecondary, "onSecondary"),
         PaletteRole("secondaryContainer", secondaryContainer, onSecondaryContainer, "onSecondaryContainer"),
     ),
-    "Tertiary (roasted malt)" to listOf(
+    "Tertiary (dry-hop sage)" to listOf(
         PaletteRole("tertiary", tertiary, onTertiary, "onTertiary"),
         PaletteRole("tertiaryContainer", tertiaryContainer, onTertiaryContainer, "onTertiaryContainer"),
     ),
-    "Error" to listOf(
+    "Error (kriek cherry)" to listOf(
         PaletteRole("error", error, onError, "onError"),
         PaletteRole("errorContainer", errorContainer, onErrorContainer, "onErrorContainer"),
     ),

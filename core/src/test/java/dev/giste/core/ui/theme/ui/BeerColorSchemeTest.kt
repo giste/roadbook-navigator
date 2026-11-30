@@ -54,6 +54,28 @@ class BeerColorSchemeTest {
         assertSame(LightBeerColorScheme, scheme)
     }
 
+    // The primary is two beers used crosswise (see BeerColorScheme.kt): what one theme shows as
+    // primary, the other shows as primary container, with the same content color on it, so the
+    // brand reads the same in both themes.
+
+    @Test
+    fun beerColorSchemes_primaryAndPrimaryContainer_areSwappedBetweenThemes() {
+        assertEquals(LightBeerColorScheme.primary, DarkBeerColorScheme.primaryContainer)
+        assertEquals(LightBeerColorScheme.primaryContainer, DarkBeerColorScheme.primary)
+    }
+
+    @Test
+    fun beerColorSchemes_primaryContentColors_areSwappedBetweenThemes() {
+        assertEquals(LightBeerColorScheme.onPrimary, DarkBeerColorScheme.onPrimaryContainer)
+        assertEquals(LightBeerColorScheme.onPrimaryContainer, DarkBeerColorScheme.onPrimary)
+    }
+
+    @Test
+    fun beerColorSchemes_inversePrimary_isOtherThemesPrimary() {
+        assertEquals(DarkBeerColorScheme.primary, LightBeerColorScheme.inversePrimary)
+        assertEquals(LightBeerColorScheme.primary, DarkBeerColorScheme.inversePrimary)
+    }
+
     @Test
     fun lightBeerColorScheme_contentColors_meetWcagAaContrast() {
         val failures = LightBeerColorScheme.contrastFailures()
@@ -335,9 +357,11 @@ class BeerColorSchemeTest {
 
         /**
          * Minimum CIEDE2000 distance between a vivid brand color (primary, secondary, tertiary)
-         * and the error color: clearly a different color at a glance.
+         * and the error color: clearly a different color at a glance. It was 15, but a light
+         * primary at 19.4 from the error still looked alike on a tablet in daylight, where hue
+         * washes out first, so it now asks for a wider gap.
          */
-        const val MIN_ERROR_DISTANCE = 15.0
+        const val MIN_ERROR_DISTANCE = 24.0
 
         /**
          * Minimum CIEDE2000 distance between a brand container and the error container. Pale
