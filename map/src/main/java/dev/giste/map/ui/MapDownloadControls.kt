@@ -127,6 +127,7 @@ internal fun UpdateMapButton(onClick: () -> Unit, modifier: Modifier = Modifier)
         modifier = modifier
             .size(GisteTheme.dimensions.minTouchTarget)
             .testTag(MapDownloadTestTags.UPDATE),
+        colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.primary),
     ) {
         Icon(painter = painterResource(R.drawable.map_ic_update), contentDescription = null)
     }
