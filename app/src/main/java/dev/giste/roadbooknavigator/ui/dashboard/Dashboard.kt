@@ -283,7 +283,7 @@ internal fun DashboardContent(
         modifier = modifier
             .keepScreenOn()
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(MaterialTheme.colorScheme.surface),
     ) {
         if (maxWidth > maxHeight) {
             // The total's height does not depend on the settings here, so the slot is not capped.
@@ -521,13 +521,13 @@ private fun DistanceReading(
 
 /**
  * Stands in for the map in previews, where `:map`'s OpenGL map cannot be drawn: an empty area in
- * the surface variant color.
+ * the surface color, as `:map`'s own.
  *
  * @param modifier applied to the root layout.
  */
 @Composable
 private fun MapPlaceholder(modifier: Modifier = Modifier) {
-    Box(modifier = modifier.background(MaterialTheme.colorScheme.surfaceVariant))
+    Box(modifier = modifier.background(MaterialTheme.colorScheme.surface))
 }
 
 // --- Previews ---
@@ -581,7 +581,7 @@ private fun DashboardPreview(state: DashboardUiState) {
                 Box(modifier = modifier, contentAlignment = Alignment.Center) {
                     Text(
                         text = "Roadbook (import button shown: $showImportButton)",
-                        color = MaterialTheme.colorScheme.onBackground,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
             },

@@ -40,6 +40,8 @@ import androidx.compose.ui.graphics.Color
 //   neither amber nor red, so tertiary accents never look like the primary or like an error.
 //   Amber, brown and red tertiaries were tried and failed one way or the other.
 // - Neutrals: warm foam (light) and stout (dark). Content on the brand colors uses foam or stout.
+//   The background is the same color as the surface, so screens (on background) match their top
+//   bars and panels (on surface).
 // - Error: kriek cherry (#8B1E3F, HCT hue 7, tone 31). Its hue leans to crimson and it sits nine
 //   tones below bock, so the two stay apart even in daylight, where hue washes out first; the
 //   hibiscus red it replaced (#A4243B) looked like bock on a tablet. The pale and dark error roles
@@ -85,10 +87,10 @@ private val KRIEK = Color(0xFF8B1E3F)
 /** Pale kriek cherry ([KRIEK] at tone 80): the dark error. */
 private val PALE_KRIEK = Color(0xFFFFB2BE)
 
-/** Foam: the light surface, and the content color on bock and the light brand colors. */
+/** Foam: the light surface and background, and the content color on bock and the light brand colors. */
 private val FOAM = Color(0xFFFFF8F3)
 
-/** Stout: the dark surface, and the content color on tripel and the dark brand colors. */
+/** Stout: the dark surface and background, and the content color on tripel and the dark brand colors. */
 private val STOUT = Color(0xFF18120D)
 
 /** Light scheme: bock copper and tripel gold, soft straw and dry-hop sage on foam. */
@@ -106,7 +108,7 @@ internal val LightBeerColorScheme: ColorScheme = lightColorScheme(
     onTertiary = FOAM,
     tertiaryContainer = Color(0xFFD8EAA8),
     onTertiaryContainer = Color(0xFF181E00),
-    background = Color(0xFFFFF8F5),
+    background = FOAM,
     onBackground = Color(0xFF211A17),
     surface = FOAM,
     onSurface = Color(0xFF211A17),
@@ -158,7 +160,7 @@ internal val DarkBeerColorScheme: ColorScheme = darkColorScheme(
     onTertiary = STOUT,
     tertiaryContainer = Color(0xFF3F4C09),
     onTertiaryContainer = Color(0xFFD8EAA8),
-    background = Color(0xFF17130E),
+    background = STOUT,
     onBackground = Color(0xFFE8E2DA),
     surface = STOUT,
     onSurface = Color(0xFFE8E2DA),
