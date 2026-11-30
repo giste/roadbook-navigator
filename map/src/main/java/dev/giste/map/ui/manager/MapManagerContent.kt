@@ -209,6 +209,10 @@ internal fun MapManagerContent(
                             modifier = Modifier
                                 .size(GisteTheme.dimensions.minTouchTarget)
                                 .testTag(MapManagerTestTags.UPDATE_ALL),
+                            // As the rows' update buttons.
+                            colors = IconButtonDefaults.iconButtonColors(
+                                contentColor = MaterialTheme.colorScheme.primary,
+                            ),
                         ) {
                             Icon(painter = painterResource(R.drawable.map_ic_update), contentDescription = null)
                         }
@@ -374,6 +378,7 @@ private fun MapFileRow(
                 Text(
                     text = file.folder,
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             failure?.let { reason ->
@@ -384,7 +389,11 @@ private fun MapFileRow(
                 )
             }
         }
-        Text(text = file.size.format(), style = MaterialTheme.typography.bodyMedium)
+        Text(
+            text = file.size.format(),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         if (withUpdateSlot) {
             UpdateSlot(
                 managed = managed,

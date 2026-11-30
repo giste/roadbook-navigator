@@ -165,6 +165,7 @@ internal fun MapDownloaderContent(
                             Text(
                                 text = state.folder.toString(),
                                 style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
@@ -339,6 +340,7 @@ private fun MapFileRow(
                 Text(
                     text = day.format(),
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             failure?.let { reason ->
@@ -349,7 +351,13 @@ private fun MapFileRow(
                 )
             }
         }
-        file.approximateSize?.let { Text(text = it.format(), style = MaterialTheme.typography.bodyMedium) }
+        file.approximateSize?.let {
+            Text(
+                text = it.format(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         MapFileAction(
             upToDate = upToDate,
             outdated = outdated,
@@ -396,6 +404,7 @@ private fun MapFileAction(
                 painter = painterResource(R.drawable.map_ic_installed),
                 contentDescription = null,
                 modifier = Modifier.testTag(MapDownloaderTestTags.INSTALLED),
+                tint = MaterialTheme.colorScheme.tertiary,
             )
             failed -> RetryDownloadButton(onClick = onDownload)
             outdated -> UpdateMapButton(onClick = onDownload)

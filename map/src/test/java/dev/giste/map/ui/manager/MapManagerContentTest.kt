@@ -18,6 +18,8 @@
 package dev.giste.map.ui.manager
 
 import android.text.format.Formatter
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +51,8 @@ import dev.giste.map.domain.RemoteFolderPath
 import dev.giste.map.domain.RemoteMapPath
 import dev.giste.map.domain.testInstalledFile
 import dev.giste.map.ui.MapDownloadTestTags
+import dev.giste.map.ui.iconColor
+import dev.giste.map.ui.textColor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -57,6 +61,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 class MapManagerContentTest {
@@ -83,6 +88,9 @@ class MapManagerContentTest {
     private val mobileDataAnswers = mutableListOf<Boolean>()
     private var mobileDataDismissals = 0
 
+    /** The color scheme of the shown screen, set by [show]. */
+    private lateinit var colorScheme: ColorScheme
+
     /** What the manager shows. Tests change it to update the screen. */
     private var state: MapManagerUiState by mutableStateOf(MapManagerUiState.Loading)
 
@@ -98,6 +106,7 @@ class MapManagerContentTest {
         state = initial
         val content: @Composable () -> Unit = {
             GisteTheme {
+                colorScheme = MaterialTheme.colorScheme
                 MapManagerContent(
                     state = state,
                     onBack = { backs++ },
@@ -520,6 +529,35 @@ class MapManagerContentTest {
         rule.onNode(
             hasText("¿Descargar ahora las actualizaciones de 2 mapas", substring = true) and hasAnyAncestor(isDialog()),
         ).assertIsDisplayed()
+    }
+
+    @Test
+    fun mapManagerContent_file_folderAndSizeAreMutedAndTheNameIsNot() {
+        show(MapManagerUiState.Listed(managed(corsica)))
+
+        assertEquals(colorScheme.onSurfaceVariant, rule.onNodeWithText("europe/france").textColor())
+        assertEquals(colorScheme.onSurfaceVariant, rule.onNodeWithText(formatted(corsica.size.bytes)).textColor())
+        assertEquals(colorScheme.onSurface, rule.onNodeWithText("corsica.map").textColor())
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun mapManagerContent_updateButton_isInThePrimaryColor() {
+        show(spainOutdated)
+
+        val button = rule.onNode(inRow(spain, MapDownloadTestTags.UPDATE))
+
+        assertEquals(colorScheme.primary, button.iconColor(background = colorScheme.background))
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun mapManagerContent_updateAllButton_isInThePrimaryColor() {
+        show(bothOutdated)
+
+        val button = rule.onNodeWithTag(MapManagerTestTags.UPDATE_ALL)
+
+        assertEquals(colorScheme.primary, button.iconColor(background = colorScheme.surface))
     }
 
     private companion object {

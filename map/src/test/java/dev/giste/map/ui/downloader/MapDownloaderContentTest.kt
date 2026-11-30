@@ -19,6 +19,8 @@ package dev.giste.map.ui.downloader
 
 import android.text.format.Formatter
 import androidx.activity.ComponentActivity
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -47,6 +49,8 @@ import dev.giste.map.domain.RemoteListingFailure
 import dev.giste.map.domain.RemoteMapEntry
 import dev.giste.map.domain.RemoteMapPath
 import dev.giste.map.ui.MapDownloadTestTags
+import dev.giste.map.ui.iconColor
+import dev.giste.map.ui.textColor
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -56,6 +60,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "en")
@@ -80,6 +85,9 @@ class MapDownloaderContentTest {
     private val mobileDataAnswers = mutableListOf<Boolean>()
     private var mobileDataDismissals = 0
 
+    /** The color scheme of the shown screen, set by [show]. */
+    private lateinit var colorScheme: ColorScheme
+
     /** What the downloader shows. Tests change it to update the screen. */
     private var state: MapDownloaderUiState by mutableStateOf(MapDownloaderUiState.Loading(RemoteFolderPath.ROOT))
 
@@ -88,6 +96,7 @@ class MapDownloaderContentTest {
         state = initial
         rule.setContent {
             GisteTheme {
+                colorScheme = MaterialTheme.colorScheme
                 MapDownloaderContent(
                     state = state,
                     onBack = { backs++ },
@@ -623,6 +632,48 @@ class MapDownloaderContentTest {
 
         assertEquals(0, ups)
         assertEquals(0, backs)
+    }
+
+    @Test
+    fun mapDownloaderContent_subFolderPath_isMuted() {
+        show(MapDownloaderUiState.Loading(europe.child("italy")))
+
+        assertEquals(colorScheme.onSurfaceVariant, rule.onNodeWithText("europe/italy").textColor())
+    }
+
+    @Test
+    fun mapDownloaderContent_mapRow_dayAndSizeAreMutedAndTheNameIsNot() {
+        show(listed)
+
+        assertEquals(
+            colorScheme.onSurfaceVariant,
+            rule.onNode(textInRow(albania, "Aug 21, 2026")).textColor(),
+        )
+        assertEquals(
+            colorScheme.onSurfaceVariant,
+            rule.onNode(textInRow(albania, formatted(45_088_768))).textColor(),
+        )
+        assertEquals(colorScheme.onSurface, rule.onNode(textInRow(albania, "albania.map")).textColor())
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun mapDownloaderContent_installedMark_isInTheTertiaryColor() {
+        show(listed)
+
+        val mark = rule.onNode(tagInRow(andorra, MapDownloaderTestTags.INSTALLED))
+
+        assertEquals(colorScheme.tertiary, mark.iconColor(background = colorScheme.background))
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun mapDownloaderContent_updateButton_isInThePrimaryColor() {
+        show(listed.copy(outdated = setOf("andorra.map")))
+
+        val button = rule.onNode(tagInRow(andorra, MapDownloadTestTags.UPDATE))
+
+        assertEquals(colorScheme.primary, button.iconColor(background = colorScheme.background))
     }
 
     /** Checks that exactly [count] nodes show [text]. */
