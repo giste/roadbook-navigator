@@ -20,12 +20,15 @@ package dev.giste.roadbooknavigator.ui.dashboard
 import android.view.View
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.platform.LocalInputModeManager
@@ -40,12 +43,13 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertLeftPositionInRootIsEqualTo
 import androidx.compose.ui.test.assertTopPositionInRootIsEqualTo
 import androidx.compose.ui.test.assertWidthIsEqualTo
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -69,6 +73,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 // mdpi, so 1 dp is 1 px and the weighted sizes below are whole pixels, on a screen large enough for
 // every test box (the default one is smaller and would clamp them).
@@ -480,6 +485,24 @@ class DashboardContentTest {
         show(DashboardUiState.INITIAL)
 
         composeRule.onNodeWithTag(DashboardTestTags.SETTINGS).assertIsDisplayed()
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun dashboardContent_stopped_drawsTheSettingsGearInThePrimaryColor() {
+        var primary = Color.Unspecified
+        composeRule.setContent {
+            GisteTheme { primary = MaterialTheme.colorScheme.primary }
+            TestDashboard(DashboardUiState.INITIAL)
+        }
+
+        val pixels = composeRule.onNodeWithTag(DashboardTestTags.SETTINGS).captureToImage().toPixelMap()
+
+        // The gear has no container, so its solid strokes are the only primary pixels in the button.
+        val drawsPrimary = (0 until pixels.width).any { x ->
+            (0 until pixels.height).any { y -> pixels[x, y] == primary }
+        }
+        assertTrue("The settings gear is not drawn in the primary color", drawsPrimary)
     }
 
     @Test
