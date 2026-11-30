@@ -53,6 +53,10 @@ import androidx.compose.ui.graphics.Color
 // (on fixed variant) of each palette. Every role is set, so no default purple-tinted color leaks
 // in.
 //
+// The main color of each role in both schemes (primary, secondary, tertiary and error), and foam
+// and stout, are constants. Every other value stays a literal, and does not follow the constants:
+// after changing one, generate its palette's other tones again.
+//
 // BeerColorSchemeTest checks that every content color reaches WCAG AA contrast (4.5:1) on its
 // background, that every brand color stays clearly distinct from its error counterpart, and that
 // no role is left at its Material default.
@@ -62,6 +66,24 @@ private val BOCK = Color(0xFFA63E00)
 
 /** Tripel (SRM 6): the dark primary and the light primary container. Takes [STOUT] content. */
 private val TRIPEL = Color(0xFFF8A600)
+
+/** Lager straw: the light secondary. Takes [FOAM] content. */
+private val STRAW = Color(0xFF6E5C3B)
+
+/** Pale lager straw ([STRAW] at tone 80): the dark secondary. Takes [STOUT] content. */
+private val PALE_STRAW = Color(0xFFD8C4A0)
+
+/** Dry-hop sage: the light tertiary. Takes [FOAM] content. */
+private val SAGE = Color(0xFF566426)
+
+/** Pale dry-hop sage ([SAGE] at tone 80): the dark tertiary. Takes [STOUT] content. */
+private val PALE_SAGE = Color(0xFFBCCE8D)
+
+/** Kriek cherry: the light error. Takes [FOAM] content. */
+private val KRIEK = Color(0xFF8B1E3F)
+
+/** Pale kriek cherry ([KRIEK] at tone 80): the dark error. */
+private val PALE_KRIEK = Color(0xFFFFB2BE)
 
 /** Foam: the light surface, and the content color on bock and the light brand colors. */
 private val FOAM = Color(0xFFFFF8F3)
@@ -76,11 +98,11 @@ internal val LightBeerColorScheme: ColorScheme = lightColorScheme(
     primaryContainer = TRIPEL,
     onPrimaryContainer = STOUT,
     inversePrimary = TRIPEL,
-    secondary = Color(0xFF6E5C3B),
+    secondary = STRAW,
     onSecondary = FOAM,
     secondaryContainer = Color(0xFFF5E0BB),
     onSecondaryContainer = Color(0xFF271900),
-    tertiary = Color(0xFF566426),
+    tertiary = SAGE,
     onTertiary = FOAM,
     tertiaryContainer = Color(0xFFD8EAA8),
     onTertiaryContainer = Color(0xFF181E00),
@@ -93,7 +115,7 @@ internal val LightBeerColorScheme: ColorScheme = lightColorScheme(
     surfaceTint = BOCK,
     inverseSurface = Color(0xFF362F2C),
     inverseOnSurface = Color(0xFFF9EFEB),
-    error = Color(0xFF8B1E3F),
+    error = KRIEK,
     onError = FOAM,
     errorContainer = Color(0xFFFFD9DF),
     onErrorContainer = Color(0xFF3F0015),
@@ -112,11 +134,11 @@ internal val LightBeerColorScheme: ColorScheme = lightColorScheme(
     onPrimaryFixed = Color(0xFF311300),
     onPrimaryFixedVariant = Color(0xFF733600),
     secondaryFixed = Color(0xFFF5E0BB),
-    secondaryFixedDim = Color(0xFFD8C4A0),
+    secondaryFixedDim = PALE_STRAW,
     onSecondaryFixed = Color(0xFF271900),
     onSecondaryFixedVariant = Color(0xFF554424),
     tertiaryFixed = Color(0xFFD8EAA8),
-    tertiaryFixedDim = Color(0xFFBCCE8D),
+    tertiaryFixedDim = PALE_SAGE,
     onTertiaryFixed = Color(0xFF181E00),
     onTertiaryFixedVariant = Color(0xFF3F4C09),
 )
@@ -128,11 +150,11 @@ internal val DarkBeerColorScheme: ColorScheme = darkColorScheme(
     primaryContainer = BOCK,
     onPrimaryContainer = FOAM,
     inversePrimary = BOCK,
-    secondary = Color(0xFFD8C4A0),
+    secondary = PALE_STRAW,
     onSecondary = STOUT,
     secondaryContainer = Color(0xFF554424),
     onSecondaryContainer = Color(0xFFF5E0BB),
-    tertiary = Color(0xFFBCCE8D),
+    tertiary = PALE_SAGE,
     onTertiary = STOUT,
     tertiaryContainer = Color(0xFF3F4C09),
     onTertiaryContainer = Color(0xFFD8EAA8),
@@ -145,7 +167,7 @@ internal val DarkBeerColorScheme: ColorScheme = darkColorScheme(
     surfaceTint = TRIPEL,
     inverseSurface = Color(0xFFE8E2DA),
     inverseOnSurface = Color(0xFF34302A),
-    error = Color(0xFFFFB2BE),
+    error = PALE_KRIEK,
     onError = Color(0xFF660027),
     errorContainer = Color(0xFF871A3C),
     onErrorContainer = Color(0xFFFFD9DF),
@@ -164,11 +186,11 @@ internal val DarkBeerColorScheme: ColorScheme = darkColorScheme(
     onPrimaryFixed = Color(0xFF311300),
     onPrimaryFixedVariant = Color(0xFF733600),
     secondaryFixed = Color(0xFFF5E0BB),
-    secondaryFixedDim = Color(0xFFD8C4A0),
+    secondaryFixedDim = PALE_STRAW,
     onSecondaryFixed = Color(0xFF271900),
     onSecondaryFixedVariant = Color(0xFF554424),
     tertiaryFixed = Color(0xFFD8EAA8),
-    tertiaryFixedDim = Color(0xFFBCCE8D),
+    tertiaryFixedDim = PALE_SAGE,
     onTertiaryFixed = Color(0xFF181E00),
     onTertiaryFixedVariant = Color(0xFF3F4C09),
 )

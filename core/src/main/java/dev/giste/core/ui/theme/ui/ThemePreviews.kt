@@ -89,7 +89,7 @@ private fun ColorScheme.paletteGroups(): List<Pair<String, List<PaletteRole>>> =
         PaletteRole("tertiary", tertiary, onTertiary, "onTertiary"),
         PaletteRole("tertiaryContainer", tertiaryContainer, onTertiaryContainer, "onTertiaryContainer"),
     ),
-    "Error (hibiscus sour)" to listOf(
+    "Error (kriek cherry)" to listOf(
         PaletteRole("error", error, onError, "onError"),
         PaletteRole("errorContainer", errorContainer, onErrorContainer, "onErrorContainer"),
     ),
