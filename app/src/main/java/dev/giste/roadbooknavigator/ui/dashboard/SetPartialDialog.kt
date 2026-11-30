@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -188,8 +187,9 @@ private fun SetPartialPanel(
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.extraLarge,
-        // The container of every Material dialog, so this one matches the app's other dialogs.
-        color = AlertDialogDefaults.containerColor,
+        // Not the container of Material dialogs, which has almost the same lightness as the keys
+        // and the display in light mode: in daylight, where hue washes out, they would vanish.
+        color = MaterialTheme.colorScheme.surface,
     ) {
         BoxWithConstraints(modifier = Modifier.padding(GisteTheme.dimensions.spacingLarge)) {
             if (maxWidth > maxHeight) {
