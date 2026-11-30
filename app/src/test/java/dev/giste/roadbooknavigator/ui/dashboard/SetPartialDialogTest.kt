@@ -17,17 +17,21 @@
 
 package dev.giste.roadbooknavigator.ui.dashboard
 
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -45,6 +49,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "en-w800dp-h1280dp")
@@ -55,6 +60,9 @@ class SetPartialDialogTest {
 
     private val confirmed = mutableListOf<Distance>()
     private var dismissed = 0
+
+    /** The color scheme of the shown dialog, set by [show]. */
+    private lateinit var colorScheme: ColorScheme
 
     /** The haptic feedback the dialog asked for, in order. */
     private val haptics = mutableListOf<HapticFeedbackType>()
@@ -72,6 +80,7 @@ class SetPartialDialogTest {
             }
             CompositionLocalProvider(LocalHapticFeedback provides recordingHaptics) {
                 GisteTheme {
+                    colorScheme = MaterialTheme.colorScheme
                     SetPartialDialog(
                         text = text,
                         onTextChange = { text = it },
@@ -198,6 +207,29 @@ class SetPartialDialogTest {
 
         assertTrue("Key height was ${key.height}", key.height >= 56.dp)
         assertTrue("Key width was ${key.width}", key.width >= 56.dp)
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun setPartialDialog_panel_isInTheSurfaceColor() {
+        show()
+
+        val display = composeRule.onNodeWithTag(SetPartialTestTags.DISPLAY).captureToImage().toPixelMap()
+
+        // The panel shows behind the display's rounded corner.
+        assertEquals(colorScheme.surface, display[0, 0])
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun setPartialDialog_keys_areInTheSecondaryContainerColor() {
+        show()
+
+        val key = composeRule.onNode(numpadKey("5")).captureToImage().toPixelMap()
+
+        // 8 dp in from the corner: inside the rounded corner, and away from the centered digit.
+        val inset = with(composeRule.density) { 8.dp.roundToPx() }
+        assertEquals(colorScheme.secondaryContainer, key[inset, inset])
     }
 
     @Test
