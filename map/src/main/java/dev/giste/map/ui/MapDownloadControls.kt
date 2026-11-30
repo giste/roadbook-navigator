@@ -127,7 +127,6 @@ internal fun UpdateMapButton(onClick: () -> Unit, modifier: Modifier = Modifier)
         modifier = modifier
             .size(GisteTheme.dimensions.minTouchTarget)
             .testTag(MapDownloadTestTags.UPDATE),
-        colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.primary),
     ) {
         Icon(painter = painterResource(R.drawable.map_ic_update), contentDescription = null)
     }
@@ -177,7 +176,6 @@ private fun DownloadMark(download: MapDownload) {
                 contentDescription = null,
                 // Material's default icon size, which fits inside the ring.
                 modifier = Modifier.testTag(MapDownloadTestTags.STOP_MARK),
-                tint = MaterialTheme.colorScheme.primary,
             )
         }
     } else {
@@ -185,7 +183,6 @@ private fun DownloadMark(download: MapDownload) {
             painter = painterResource(R.drawable.map_ic_queued),
             contentDescription = null,
             modifier = Modifier.testTag(MapDownloadTestTags.QUEUED),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

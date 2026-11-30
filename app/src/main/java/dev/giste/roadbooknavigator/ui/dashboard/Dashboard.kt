@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -452,9 +451,6 @@ private fun SettingsButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
         modifier = modifier
             .testTag(DashboardTestTags.SETTINGS)
             .focusProperties { canFocus = false },
-        colors = IconButtonDefaults.iconButtonColors(
-            contentColor = MaterialTheme.colorScheme.primary,
-        ),
     ) {
         Icon(
             painter = painterResource(R.drawable.app_ic_settings),

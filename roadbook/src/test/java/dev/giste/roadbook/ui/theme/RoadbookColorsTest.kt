@@ -49,8 +49,8 @@ class RoadbookColorsTest {
                 onShortDistanceSurface = light.onTertiaryContainer,
                 waypointNumberSurface = light.inverseSurface,
                 onWaypointNumberSurface = light.inverseOnSurface,
-                action = light.primary,
-                onAction = light.onPrimary,
+                action = light.primaryContainer,
+                onAction = light.onPrimaryContainer,
             ),
             colors,
         )

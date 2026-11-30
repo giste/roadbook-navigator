@@ -132,10 +132,9 @@ internal fun roadbookColors(style: RoadbookStyle, colorScheme: ColorScheme): Roa
             onShortDistanceSurface = colorScheme.onTertiaryContainer,
             waypointNumberSurface = colorScheme.inverseSurface,
             onWaypointNumberSurface = colorScheme.inverseOnSurface,
-            // As the app's other floating buttons over content (e.g. the map's): the default
-            // primaryContainer has little contrast on a light surface.
-            action = colorScheme.primary,
-            onAction = colorScheme.onPrimary,
+            // The floating action button's default colors.
+            action = colorScheme.primaryContainer,
+            onAction = colorScheme.onPrimaryContainer,
         )
         RoadbookStyle.FIA -> FIA_ROADBOOK_COLORS
     }

@@ -145,8 +145,6 @@ internal fun MapViewerContent(
 private fun ManageMapsButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     FloatingActionButton(
         onClick = onClick,
-        containerColor = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
         modifier = modifier
             .size(GisteTheme.dimensions.minTouchTarget)
             .focusProperties { canFocus = false }

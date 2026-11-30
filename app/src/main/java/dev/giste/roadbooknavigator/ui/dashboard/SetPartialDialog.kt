@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -167,7 +168,6 @@ private fun SetPartialPanel(
         Text(
             text = stringResource(R.string.app_odometer_set_partial_title),
             style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onSurface,
         )
     }
     val display: @Composable (Modifier) -> Unit = { displayModifier ->
@@ -188,7 +188,8 @@ private fun SetPartialPanel(
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surface,
+        // The container of every Material dialog, so this one matches the app's other dialogs.
+        color = AlertDialogDefaults.containerColor,
     ) {
         BoxWithConstraints(modifier = Modifier.padding(GisteTheme.dimensions.spacingLarge)) {
             if (maxWidth > maxHeight) {
@@ -235,16 +236,17 @@ private fun PartialDisplay(text: String, modifier: Modifier = Modifier) {
     val widest = maxKilometersText(PARTIAL_DECIMALS, PARTIAL_INTEGER_DIGITS, locale)
     Box(
         modifier = modifier
-            .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.large)
+            // The colors of a Material text field: its container, its text and its placeholder.
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.shapes.large)
             .testTag(SetPartialTestTags.DISPLAY),
         contentAlignment = Alignment.Center,
     ) {
         AutoSizeText(
             text = stringResource(R.string.app_odometer_kilometers, value),
             color = if (text.isEmpty()) {
-                MaterialTheme.colorScheme.outline
-            } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
+            } else {
+                MaterialTheme.colorScheme.onSurface
             },
             modifier = Modifier
                 .fillMaxSize()
