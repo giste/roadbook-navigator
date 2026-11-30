@@ -76,6 +76,21 @@ class BeerColorSchemeTest {
         assertEquals(LightBeerColorScheme.primary, DarkBeerColorScheme.inversePrimary)
     }
 
+    // Scaffold uses the background and the top app bar the surface, so a screen only has one
+    // continuous color if both are the same.
+
+    @Test
+    fun lightBeerColorScheme_background_isTheSurface() {
+        assertEquals(LightBeerColorScheme.surface, LightBeerColorScheme.background)
+        assertEquals(LightBeerColorScheme.onSurface, LightBeerColorScheme.onBackground)
+    }
+
+    @Test
+    fun darkBeerColorScheme_background_isTheSurface() {
+        assertEquals(DarkBeerColorScheme.surface, DarkBeerColorScheme.background)
+        assertEquals(DarkBeerColorScheme.onSurface, DarkBeerColorScheme.onBackground)
+    }
+
     @Test
     fun lightBeerColorScheme_contentColors_meetWcagAaContrast() {
         val failures = LightBeerColorScheme.contrastFailures()
