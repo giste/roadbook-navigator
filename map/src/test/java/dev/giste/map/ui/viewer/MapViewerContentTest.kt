@@ -19,6 +19,7 @@ package dev.giste.map.ui.viewer
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,6 +32,7 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
@@ -42,7 +44,9 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import dev.giste.core.ui.theme.GisteTheme
 import dev.giste.map.MapSettings
@@ -320,6 +324,66 @@ class MapViewerContentTest {
 
         assertEquals(primaryContainer, pixels[inset, inset])
     }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun mapViewerContent_loading_isInTheSurfaceColor() {
+        val colorScheme = showInDarkMode(MapUiState.Loading)
+
+        assertEquals(colorScheme.surface, cornerColor())
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun mapViewerContent_noMaps_isInTheSurfaceColor() {
+        val colorScheme = showInDarkMode(MapUiState.NoMaps)
+
+        assertEquals(colorScheme.surface, cornerColor())
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun mapViewerContent_unreadableMaps_isInTheSurfaceColor() {
+        val colorScheme = showInDarkMode(MapUiState.UnreadableMaps)
+
+        assertEquals(colorScheme.surface, cornerColor())
+    }
+
+    @Test
+    fun mapViewerContent_noMaps_messageIsInTheSurfaceContentColor() {
+        val colorScheme = showInDarkMode(MapUiState.NoMaps)
+
+        val results = mutableListOf<TextLayoutResult>()
+        rule.onNodeWithText("No maps installed")
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+        assertEquals(colorScheme.onSurface, results.single().layoutInput.style.color)
+    }
+
+    /**
+     * Shows the viewer in [initial], in dark mode, where the test window's own light background
+     * cannot be taken for the viewer's.
+     *
+     * @return the color scheme of the theme.
+     */
+    private fun showInDarkMode(initial: MapUiState): ColorScheme {
+        lateinit var colorScheme: ColorScheme
+        rule.setContent {
+            GisteTheme(darkTheme = true) {
+                colorScheme = MaterialTheme.colorScheme
+                MapViewerContent(
+                    state = initial,
+                    modifier = Modifier.size(width = 300.dp, height = 200.dp).testTag(VIEWER_TAG),
+                    map = { _, _, mapModifier -> Box(mapModifier) },
+                )
+            }
+        }
+        rule.waitForIdle()
+        return colorScheme
+    }
+
+    /** The color of the viewer's top start corner, away from any message. */
+    private fun cornerColor(): Color =
+        rule.onNodeWithTag(VIEWER_TAG).captureToImage().toPixelMap()[0, 0]
 
     private companion object {
         const val VIEWER_TAG = "viewer"
