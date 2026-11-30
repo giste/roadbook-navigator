@@ -98,7 +98,7 @@ internal fun MapViewerContent(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .background(MaterialTheme.colorScheme.surface)
                         .testTag(MapViewerTestTags.LOADING),
                 )
             MapUiState.NoMaps -> MapMessage(stringResource(R.string.map_no_maps), Modifier.fillMaxSize())
@@ -134,9 +134,8 @@ internal fun MapViewerContent(
 
 /**
  * The button that opens the map manager: a floating action button with a map icon, as large as
- * the minimum touch target. It has the shape of the app's other floating action buttons, but the
- * filled primary color instead of their default container color, which would have little
- * contrast on the light map; its shadow also lifts it off the map. It never takes the focus.
+ * the minimum touch target, with their default shape and colors. Its shadow lifts it off the map.
+ * It never takes the focus.
  *
  * @param onClick called when the button is pressed.
  * @param modifier applied to the button.
@@ -164,13 +163,13 @@ private fun ManageMapsButton(onClick: () -> Unit, modifier: Modifier = Modifier)
 private fun MapMessage(text: String, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .background(MaterialTheme.colorScheme.surface)
             .padding(GisteTheme.dimensions.spacingMedium),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
         )
