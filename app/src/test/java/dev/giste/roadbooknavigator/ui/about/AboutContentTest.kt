@@ -17,10 +17,16 @@
 
 package dev.giste.roadbooknavigator.ui.about
 
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -33,6 +39,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import dev.giste.core.ui.theme.GisteTheme
@@ -45,6 +55,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "en-w411dp-h891dp")
@@ -54,6 +65,9 @@ class AboutContentTest {
     val composeRule = createComposeRule()
 
     private val calls = mutableListOf<String>()
+
+    /** The color scheme of the shown screen, set by [show]. */
+    private lateinit var colorScheme: ColorScheme
 
     /** Records the links the screen opens, or fails as Compose does when no app can open them. */
     private inner class FakeUriHandler(private val fails: Boolean = false) : UriHandler {
@@ -84,6 +98,7 @@ class AboutContentTest {
         composeRule.setContent {
             CompositionLocalProvider(LocalUriHandler provides uriHandler) {
                 GisteTheme {
+                    colorScheme = MaterialTheme.colorScheme
                     AboutContent(appVersion = "1.0", state = state, onBack = { calls += "back" })
                 }
             }
@@ -261,6 +276,91 @@ class AboutContentTest {
         clickable("OkHttp").performClick()
         val close = composeRule.onNodeWithTag(AboutTestTags.CLOSE_LICENCES).getUnclippedBoundsInRoot()
         assertTrue("Close is ${close.height} high", close.height >= 56.dp)
+    }
+
+    @Test
+    fun aboutContent_sectionTitles_areBoldAndInThePrimaryColor() {
+        show(loaded)
+
+        listOf("Roadbook Navigator", "Map data", "Map renderer", "Open-source libraries").forEach { title ->
+            val style = scrollToText(title).style()
+            assertEquals(title, colorScheme.primary, style.color)
+            assertEquals(title, FontWeight.Bold, style.fontWeight)
+        }
+    }
+
+    @Test
+    fun aboutContent_details_areMuted() {
+        show(loaded)
+
+        listOf(
+            "Version 1.0",
+            "Roadbook Navigator is free software, under the GNU General Public License, version 3 or later.",
+            "© OpenStreetMap contributors",
+            "Tap a library to read its licence.",
+            "5.5.1 · Apache License 2.0",
+        ).forEach { details ->
+            assertEquals(details, colorScheme.onSurfaceVariant, scrollToText(details).style().color)
+        }
+    }
+
+    @Test
+    fun aboutContent_unavailableMessage_isMuted() {
+        show(AboutUiState.LibrariesUnavailable)
+
+        val message = scrollToText("The list of libraries couldn't be read.")
+
+        assertEquals(colorScheme.onSurfaceVariant, message.style().color)
+    }
+
+    @Test
+    fun aboutContent_linkLabelsAndLibraryNames_areNotMuted() {
+        show(loaded)
+
+        listOf("Read the licence", "Copyright and licence", "VTM website", "OkHttp").forEach { label ->
+            assertEquals(label, colorScheme.onSurface, scrollToText(label).style().color)
+        }
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun aboutContent_links_haveTheirIconInThePrimaryColor() {
+        show(loaded)
+
+        listOf("Read the licence", "Copyright and licence", "VTM website").forEach { label ->
+            // The icon is the only part of a link that can be in this color: its label is not.
+            val pixels = clickable(label).captureToImage().toPixelMap()
+            val hasPrimary = (0 until pixels.width).any { x ->
+                (0 until pixels.height).any { y -> pixels[x, y] == colorScheme.primary }
+            }
+            assertTrue(label, hasPrimary)
+        }
+    }
+
+    @Test
+    fun aboutContent_licencesDialog_textIsMutedAndTheLicenceNameIsNot() {
+        show(loaded)
+
+        clickable("OkHttp").performClick()
+
+        assertEquals(colorScheme.onSurface, inDialog("Apache License 2.0").style().color)
+        assertEquals(colorScheme.onSurfaceVariant, inDialog("Apache License text").style().color)
+    }
+
+    /**
+     * The text node showing exactly [text], scrolled into view, even inside a link or row that
+     * merges its texts.
+     */
+    private fun scrollToText(text: String): SemanticsNodeInteraction {
+        scrollTo(hasText(text))
+        return composeRule.onNode(hasText(text), useUnmergedTree = true)
+    }
+
+    /** The style this text is drawn with. */
+    private fun SemanticsNodeInteraction.style(): TextStyle {
+        val results = mutableListOf<TextLayoutResult>()
+        performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+        return results.single().layoutInput.style
     }
 
     @Test
