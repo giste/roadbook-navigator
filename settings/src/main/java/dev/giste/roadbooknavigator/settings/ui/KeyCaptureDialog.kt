@@ -167,6 +167,7 @@ private fun KeyCaptureDialogBody(
         Text(
             text = stringResource(R.string.settings_key_capture_current, current),
             style = MaterialTheme.typography.bodyMedium,
+            color = AlertDialogDefaults.textContentColor,
         )
         TextButton(
             onClick = onDismiss,
