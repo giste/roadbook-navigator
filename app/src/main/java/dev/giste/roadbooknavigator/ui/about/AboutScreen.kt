@@ -57,6 +57,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -305,6 +306,7 @@ private fun LinkRow(label: String, onClick: () -> Unit) {
         Icon(
             painter = painterResource(R.drawable.app_ic_open_in_new),
             contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
         )
     }
 }
@@ -362,7 +364,11 @@ private fun LicencesDialog(
                 verticalArrangement = Arrangement.spacedBy(GisteTheme.dimensions.spacingMedium),
             ) {
                 library.licences.forEach { licence ->
-                    Text(text = licence.name, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = licence.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
                     when {
                         licence.text != null -> Text(
                             text = licence.text,
@@ -385,6 +391,8 @@ private fun SectionTitle(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleLarge,
+        color = MaterialTheme.colorScheme.primary,
+        fontWeight = FontWeight.Bold,
     )
 }
 
@@ -394,6 +402,7 @@ private fun BodyText(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
