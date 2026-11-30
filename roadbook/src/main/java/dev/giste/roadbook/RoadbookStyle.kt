@@ -19,7 +19,7 @@ package dev.giste.roadbook
 
 /**
  * How the roadbook is colored. It only applies to the roadbook: the rest of the app keeps its own
- * theme.
+ * theme, and so does the viewer while there is no roadbook to show.
  */
 public enum class RoadbookStyle {
 

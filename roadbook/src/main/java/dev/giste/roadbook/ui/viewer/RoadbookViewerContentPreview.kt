@@ -146,6 +146,19 @@ private fun RoadbookViewerUnreadablePreview() {
 }
 
 @Preview(
+    name = "Empty, FIA chosen",
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    widthDp = WIDTH,
+    heightDp = SHORT,
+)
+@Composable
+private fun RoadbookViewerEmptyFiaPreview() {
+    ScreenPreview(
+        RoadbookUiState(style = RoadbookStyle.FIA, roadbook = RoadbookContentState.Empty),
+    )
+}
+
+@Preview(
     name = "Content, light",
     uiMode = Configuration.UI_MODE_NIGHT_NO,
     widthDp = WIDTH,

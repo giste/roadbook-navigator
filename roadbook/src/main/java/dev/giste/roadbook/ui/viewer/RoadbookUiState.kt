@@ -27,7 +27,7 @@ import dev.giste.roadbook.domain.roadbook.WaypointNumber
 /**
  * Everything the roadbook viewer shows. It holds typed data only: the viewer turns it into text.
  *
- * @property style how the roadbook is colored.
+ * @property style how a roadbook is colored. It does not apply while there is none to show.
  * @property roadbook the roadbook, or why there is none to show.
  * @property import the state of the last import the user started from this viewer.
  */
