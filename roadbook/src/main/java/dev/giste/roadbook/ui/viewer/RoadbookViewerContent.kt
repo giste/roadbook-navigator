@@ -55,6 +55,7 @@ import dev.giste.core.ui.theme.GisteTheme
 import dev.giste.geo.Distance
 import dev.giste.roadbook.ImportRoadbookFailure
 import dev.giste.roadbook.R
+import dev.giste.roadbook.RoadbookStyle
 import dev.giste.roadbook.ui.theme.RoadbookColors
 import dev.giste.roadbook.ui.theme.RoadbookTheme
 import dev.giste.roadbook.ui.waypoint.ROW_ASPECT_RATIO
@@ -77,6 +78,9 @@ internal object RoadbookViewerTestTags {
  * button sits at the bottom end in every one of them, the same with or without a roadbook, and is
  * hidden while importing. A failed import is reported in a snackbar.
  *
+ * The roadbook style colors a roadbook only: with none to show, the viewer is in the app theme's
+ * colors whatever the style.
+ *
  * @param state what to show.
  * @param showImportButton whether to show the floating import button. The app hides it while
  * riding, with or without a roadbook.
@@ -97,7 +101,7 @@ internal fun RoadbookViewerContent(
     onScrollStopped: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    RoadbookTheme(style = state.style) {
+    RoadbookTheme(style = state.shownStyle()) {
         val dimensions = GisteTheme.dimensions
         val snackbarHostState = remember { SnackbarHostState() }
         val failure = (state.import as? ImportState.Failed)?.reason
@@ -156,6 +160,19 @@ internal fun RoadbookViewerContent(
             )
         }
     }
+}
+
+/**
+ * The style the viewer is drawn with: the one the user chose while a roadbook is shown, and the
+ * app theme otherwise. Without waypoints the FIA paper would only be a white block among the
+ * app's other areas, dazzling in dark mode.
+ */
+private fun RoadbookUiState.shownStyle(): RoadbookStyle = when (roadbook) {
+    is RoadbookContentState.Content -> style
+    RoadbookContentState.Loading,
+    RoadbookContentState.Empty,
+    RoadbookContentState.Unreadable,
+    -> RoadbookStyle.APP_THEME
 }
 
 /**
@@ -232,10 +249,10 @@ private fun NoRoadbook(message: String, modifier: Modifier = Modifier) {
 
 /**
  * The floating button that opens the file picker: a standard Material 3 floating action button,
- * with its default shape, showing only the import icon. It takes the action colors of the
- * roadbook style ([RoadbookColors.action]), not the app theme's: it sits on the roadbook's paper,
- * which stays white in the FIA style even in dark mode, where the app's colors would barely stand
- * out from it.
+ * with its default shape, showing only the import icon. It takes the action colors of the style
+ * the viewer is drawn with ([RoadbookColors.action]): over a FIA roadbook it sits on paper that
+ * stays white even in dark mode, where the app's colors would barely stand out. Without a
+ * roadbook it is in the app's colors, as the rest of the viewer.
  *
  * It never takes the focus: it is meant to be touched, and otherwise, when an app drives the
  * screen with keys (e.g. a remote control), an arrow or Tab key it does not handle would move the

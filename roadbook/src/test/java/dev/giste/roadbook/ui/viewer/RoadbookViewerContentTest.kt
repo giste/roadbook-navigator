@@ -17,6 +17,7 @@
 
 package dev.giste.roadbook.ui.viewer
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,6 +30,7 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
@@ -44,10 +46,13 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import dev.giste.core.ui.theme.GisteTheme
 import dev.giste.geo.Distance
@@ -229,7 +234,7 @@ class RoadbookViewerContentTest {
         rule.setContent {
             GisteTheme {
                 primaryContainer = MaterialTheme.colorScheme.primaryContainer
-                ImportButtonOnly(RoadbookStyle.APP_THEME)
+                StyledViewer(RoadbookStyle.APP_THEME, content())
             }
         }
 
@@ -241,24 +246,134 @@ class RoadbookViewerContentTest {
     fun importButton_fiaInDarkMode_isDarkGray() {
         rule.setContent {
             GisteTheme(darkTheme = true) {
-                ImportButtonOnly(RoadbookStyle.FIA)
+                StyledViewer(RoadbookStyle.FIA, content())
             }
         }
 
         assertEquals(FIA_ROADBOOK_COLORS.action, importButtonColor())
     }
 
-    /** The viewer of [style] with no roadbook, so only its message and the import button show. */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun importButton_fiaWithoutRoadbook_isInThePrimaryContainerColor() {
+        val colorScheme = showFiaInDarkMode(RoadbookContentState.Empty)
+
+        assertEquals(colorScheme.primaryContainer, importButtonColor())
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun background_fiaContentInDarkMode_isTheFiaPaper() {
+        showFiaInDarkMode(content(position = 10))
+
+        assertEquals(FIA_ROADBOOK_COLORS.surface, backgroundColor())
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun background_fiaLoading_isTheAppSurface() {
+        val colorScheme = showFiaInDarkMode(RoadbookContentState.Loading)
+
+        assertEquals(colorScheme.surface, backgroundColor())
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun background_fiaEmpty_isTheAppSurface() {
+        val colorScheme = showFiaInDarkMode(RoadbookContentState.Empty)
+
+        assertEquals(colorScheme.surface, backgroundColor())
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun background_fiaUnreadable_isTheAppSurface() {
+        val colorScheme = showFiaInDarkMode(RoadbookContentState.Unreadable)
+
+        assertEquals(colorScheme.surface, backgroundColor())
+    }
+
+    @Test
+    fun message_fiaEmpty_isInTheAppContentColor() {
+        val colorScheme = showFiaInDarkMode(RoadbookContentState.Empty)
+
+        assertEquals(colorScheme.onSurface, textColor("No roadbook loaded"))
+    }
+
+    @Test
+    fun message_fiaUnreadable_isInTheAppContentColor() {
+        val colorScheme = showFiaInDarkMode(RoadbookContentState.Unreadable)
+
+        assertEquals(
+            colorScheme.onSurface,
+            textColor("The saved roadbook can't be read. Import it again."),
+        )
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun background_fiaRoadbookLoaded_changesToTheFiaPaper() {
+        var roadbook by mutableStateOf<RoadbookContentState>(RoadbookContentState.Empty)
+        rule.setContent {
+            GisteTheme(darkTheme = true) {
+                StyledViewer(RoadbookStyle.FIA, roadbook)
+            }
+        }
+        rule.waitForIdle()
+
+        roadbook = content(position = 10)
+        rule.waitForIdle()
+
+        assertEquals(FIA_ROADBOOK_COLORS.surface, backgroundColor())
+    }
+
+    /**
+     * Shows [roadbook] with the FIA style in dark mode, where its paper and the app's surface
+     * differ the most.
+     *
+     * @return the color scheme of the app theme.
+     */
+    private fun showFiaInDarkMode(roadbook: RoadbookContentState): ColorScheme {
+        lateinit var colorScheme: ColorScheme
+        rule.setContent {
+            GisteTheme(darkTheme = true) {
+                colorScheme = MaterialTheme.colorScheme
+                StyledViewer(RoadbookStyle.FIA, roadbook)
+            }
+        }
+        rule.waitForIdle()
+        return colorScheme
+    }
+
+    /** The viewer of [style] showing [roadbook], with the import button. */
     @Composable
-    private fun ImportButtonOnly(style: RoadbookStyle) {
+    private fun StyledViewer(style: RoadbookStyle, roadbook: RoadbookContentState) {
         RoadbookViewerContent(
-            state = RoadbookUiState(style = style, roadbook = RoadbookContentState.Empty),
+            state = RoadbookUiState(style = style, roadbook = roadbook),
             showImportButton = true,
             onImportClick = {},
             onImportFailureShown = {},
             onSetPartial = {},
             onScrollStopped = {},
         )
+    }
+
+    /**
+     * The color of the viewer's bottom start corner: away from the message, the progress
+     * indicator and the import button, and below the last waypoint when it is at the top.
+     */
+    private fun backgroundColor(): Color {
+        val pixels = rule.onRoot().captureToImage().toPixelMap()
+        return pixels[0, pixels.height - 1]
+    }
+
+    /** The color [text] is drawn with. */
+    private fun textColor(text: String): Color {
+        val results = mutableListOf<TextLayoutResult>()
+        rule.onNodeWithText(text).performSemanticsAction(SemanticsActions.GetTextLayoutResult) {
+            it(results)
+        }
+        return results.single().layoutInput.style.color
     }
 
     /** The color of the import button's container, read next to its top start corner. */
