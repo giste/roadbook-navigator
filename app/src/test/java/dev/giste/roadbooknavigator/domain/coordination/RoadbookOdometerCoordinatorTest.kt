@@ -21,12 +21,15 @@ import dev.giste.geo.Distance
 import dev.giste.roadbook.RoadbookEvent
 import dev.giste.roadbooknavigator.FakeOdometerController
 import dev.giste.roadbooknavigator.FakeRoadbookController
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+// runCurrent() is still experimental in kotlinx-coroutines-test.
+@OptIn(ExperimentalCoroutinesApi::class)
 class RoadbookOdometerCoordinatorTest {
 
     private val roadbook = FakeRoadbookController()

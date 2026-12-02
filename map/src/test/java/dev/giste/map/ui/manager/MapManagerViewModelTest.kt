@@ -34,11 +34,14 @@ import dev.giste.map.domain.RemoteFolderPath
 import dev.giste.map.domain.RemoteMapPath
 import dev.giste.map.domain.TEST_MODIFIED
 import dev.giste.map.domain.testInstalledFile
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
+// advanceTimeBy() is still experimental in kotlinx-coroutines-test.
+@OptIn(ExperimentalCoroutinesApi::class)
 class MapManagerViewModelTest {
 
     @get:Rule
