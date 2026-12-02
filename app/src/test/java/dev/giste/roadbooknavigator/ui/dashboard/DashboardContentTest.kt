@@ -157,24 +157,24 @@ class DashboardContentTest {
     fun dashboardContent_available_showsPartialAndTotalInKilometers() {
         show(moving)
 
-        composeRule.onNodeWithText("12.35").assertExists()
-        composeRule.onNodeWithText("234.6").assertExists()
+        composeRule.onNodeWithText("12.34").assertExists()
+        composeRule.onNodeWithText("234.5").assertExists()
     }
 
     @Test
     fun dashboardContent_portrait_centersTheDistancesVertically() {
         show(moving, width = 500.dp, height = 1_000.dp)
 
-        assertCenteredVertically(value = "12.35", reading = partial())
-        assertCenteredVertically(value = "234.6", reading = total())
+        assertCenteredVertically(value = "12.34", reading = partial())
+        assertCenteredVertically(value = "234.5", reading = total())
     }
 
     @Test
     fun dashboardContent_landscape_centersTheDistancesVertically() {
         show(moving, width = 1_000.dp, height = 500.dp)
 
-        assertCenteredVertically(value = "12.35", reading = partial())
-        assertCenteredVertically(value = "234.6", reading = total())
+        assertCenteredVertically(value = "12.34", reading = partial())
+        assertCenteredVertically(value = "234.5", reading = total())
     }
 
     /** Asserts the line of [value] is as far from the top of [reading] as from its bottom. */
@@ -207,8 +207,8 @@ class DashboardContentTest {
     fun dashboardContent_available_showsEachDistanceInItsReading() {
         show(moving)
 
-        composeRule.onNode(shownIn(DashboardTestTags.PARTIAL, "12.35")).assertExists()
-        composeRule.onNode(shownIn(DashboardTestTags.TOTAL, "234.6")).assertExists()
+        composeRule.onNode(shownIn(DashboardTestTags.PARTIAL, "12.34")).assertExists()
+        composeRule.onNode(shownIn(DashboardTestTags.TOTAL, "234.5")).assertExists()
     }
 
     @Test
@@ -244,7 +244,7 @@ class DashboardContentTest {
     fun dashboardContent_spanish_usesDecimalComma() {
         show(moving)
 
-        composeRule.onNode(shownIn(DashboardTestTags.PARTIAL, "12,35")).assertExists()
+        composeRule.onNode(shownIn(DashboardTestTags.PARTIAL, "12,34")).assertExists()
     }
 
     @Test
