@@ -283,7 +283,7 @@ class Rn2RoadbookParserTest {
         val track = parseRoadbook(content).waypoints[0].tulip.single() as Track
 
         assertEquals(-75.0, track.roadOut.end!!.x, 1e-6)
-        assertEquals(0.0, track.roadOut.end!!.y, 1e-6)
+        assertEquals(0.0, track.roadOut.end.y, 1e-6)
     }
 
     @Test
