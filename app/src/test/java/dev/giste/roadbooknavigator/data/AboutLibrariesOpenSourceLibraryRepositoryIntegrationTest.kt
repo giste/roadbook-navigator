@@ -46,8 +46,8 @@ class AboutLibrariesOpenSourceLibraryRepositoryIntegrationTest {
             "com.google.dagger:hilt-android",
             "com.squareup.okhttp3:okhttp",
             "com.jakewharton.timber:timber",
-            "org.mapsforge:vtm",
-            "org.mapsforge:vtm-android",
+            "com.github.mapsforge.vtm:vtm",
+            "com.github.mapsforge.vtm:vtm-android",
         ).forEach { assertTrue("$it is missing", it in ids) }
     }
 
@@ -70,7 +70,7 @@ class AboutLibrariesOpenSourceLibraryRepositoryIntegrationTest {
 
     @Test
     fun generatedList_vtm_isUnderTheLgpl() {
-        val vtm = libraries.single { it.id == "org.mapsforge:vtm" }
+        val vtm = libraries.single { it.id == "com.github.mapsforge.vtm:vtm" }
 
         assertTrue(vtm.licences.single().name.contains("Lesser General Public License v3.0"))
         assertTrue(vtm.licences.single().text!!.startsWith("GNU LESSER GENERAL PUBLIC LICENSE"))

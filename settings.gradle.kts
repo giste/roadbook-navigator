@@ -19,6 +19,11 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // VTM releases after 0.25.0 are not on Maven Central; JitPack builds them from the tags.
+        // Only VTM may come from here.
+        maven("https://jitpack.io") {
+            content { includeGroup("com.github.mapsforge.vtm") }
+        }
     }
 }
 
