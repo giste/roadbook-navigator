@@ -20,9 +20,11 @@ package dev.giste.roadbooknavigator.settings.data
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.preferencesOf
 import dev.giste.map.MapSettings
+import dev.giste.map.MapTheme
 import dev.giste.map.MapTilt
 import dev.giste.map.MapZoomLevel
 import dev.giste.roadbooknavigator.settings.FakeLogger
+import dev.giste.roadbooknavigator.settings.data.MapSettingsCodec.THEME_KEY
 import dev.giste.roadbooknavigator.settings.data.MapSettingsCodec.TILT_KEY
 import dev.giste.roadbooknavigator.settings.data.MapSettingsCodec.ZOOM_LEVEL_KEY
 import org.junit.Assert.assertEquals
@@ -40,7 +42,11 @@ class MapSettingsCodecTest {
 
     @Test
     fun read_writtenSettings_isTheSameSettings() {
-        val settings = MapSettings(zoomLevel = MapZoomLevel.of(16), tilt = MapTilt.of(35.0))
+        val settings = MapSettings(
+            zoomLevel = MapZoomLevel.of(16),
+            tilt = MapTilt.of(35.0),
+            theme = MapTheme.DARK,
+        )
         val preferences = mutablePreferencesOf()
         MapSettingsCodec.write(preferences, settings)
 
@@ -59,7 +65,10 @@ class MapSettingsCodecTest {
     @Test
     fun write_backToTheDefaults_removesTheKeys() {
         val preferences = mutablePreferencesOf()
-        MapSettingsCodec.write(preferences, MapSettings(zoomLevel = MapZoomLevel.of(15), tilt = MapTilt.of(0.0)))
+        MapSettingsCodec.write(
+            preferences,
+            MapSettings(zoomLevel = MapZoomLevel.of(15), tilt = MapTilt.of(0.0), theme = MapTheme.LIGHT),
+        )
 
         MapSettingsCodec.write(preferences, MapSettings())
 
@@ -107,6 +116,23 @@ class MapSettingsCodecTest {
         )
 
         assertEquals(MapSettings(zoomLevel = MapZoomLevel.of(16)), settings)
+        assertEquals(1, logger.warnings.size)
+    }
+
+    @Test
+    fun write_theme_storesItsName() {
+        val preferences = mutablePreferencesOf()
+
+        MapSettingsCodec.write(preferences, MapSettings(theme = MapTheme.LIGHT))
+
+        assertEquals("LIGHT", preferences[THEME_KEY])
+    }
+
+    @Test
+    fun read_unknownTheme_usesTheDefaultAndWarns() {
+        val settings = MapSettingsCodec.read(preferencesOf(THEME_KEY to "SEPIA"), logger)
+
+        assertEquals(MapTheme.APP, settings.theme)
         assertEquals(1, logger.warnings.size)
     }
 }

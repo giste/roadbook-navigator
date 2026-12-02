@@ -21,7 +21,8 @@ It does **not** read the location itself: the app forwards the `LocationFix`es o
 ```
 dev/giste/map/
 ├── MapViewer, MapManager, MapDownloader, MapDownloadServer, MapLocationSource,
-│   MapSettings, MapSettingsSource, MapZoomLevel, MapTilt      ← public API
+│   MapSettings, MapSettingsSource, MapZoomLevel, MapTilt,
+│   MapTheme                                                    ← public API
 ├── domain/         InstalledMapFiles (+ InstalledMapFile, FileSize, toInstalledMaps, DeleteMapResult),
 │                   InstalledMaps (+ MapFile), MapFileRepository, MapCenter (+ follow),
 │                   RemoteMaps (RemoteFolderPath, isSafeRemoteName, RemoteMapEntry, RemoteListing,
@@ -40,7 +41,7 @@ dev/giste/map/
 ├── ui/             MapDownloadControls (+ MapDownloadTestTags and the dialog previews),
 │   │               NotificationPermission: shared by the manager and the downloader
 │   ├── viewer/     MapViewModel, MapUiState, MapViewerContent (+ MapViewerTestTags and previews),
-│   │               VtmMap, MapCamera
+│   │               VtmMap, MapCamera, MapStyle
 │   ├── manager/    MapManagerViewModel, MapManagerUiState (+ ManagedMapFile),
 │   │               MapManagerContent (+ MapManagerTestTags and previews)
 │   └── downloader/ MapDownloaderViewModel, MapDownloaderUiState,
@@ -61,7 +62,8 @@ Package `dev.giste.map`:
 | `MapDownloader(onBack, modifier)` | The map downloader screen, with its state from Hilt: the download site's maps folder, then each folder the user opens. Folder rows open the folder; map rows show the name, the day it changed and the approximate size, and at their end a download button, a waiting mark, the download's progress, a mark if the map is installed, an update button if it is installed and the manager's last check found an update, or, after a failed download, the reason under the name and a button to try again. A running download's progress ring has a ✕ inside; pressing it, or a waiting mark (a clock, which keeps saying the map waits), asks whether to stop that download. Off Wi-Fi, a download first asks whether to download now with mobile data (for the whole queue) or wait for Wi-Fi. While the app may not post notifications, a download button first asks for that permission, then downloads whatever the answer. If a folder cannot be read it says why, with a button to try again. In a sub-folder, its back button and the system back gesture go up one folder; in the maps folder, its back button calls `onBack`, and the system back gesture is the app's. The app adds it as a destination of its own. |
 | `MapDownloadServer` | Where the maps are downloaded from: an `http(s)` folder address ending in `/`, served as plain directory listings. Defaults to `DEFAULT_URL`, the mapsforge server. An app may provide its own through Hilt (e.g. a mirror); `:map` uses it if bound (`@BindsOptionalOf`). |
 | `MapLocationSource` | Input port: a `Flow` of `:geo` `LocationFix`es. The app implements it and binds it with Hilt. Only the position and the bearing are used. A fix without a bearing keeps the last one. |
-| `MapSettings` | `zoomLevel` and `tilt`, with documented defaults. |
+| `MapSettings` | `zoomLevel`, `tilt` and `theme`, with documented defaults. |
+| `MapTheme` | The map's colors: `APP` (the default: light or dark as the app around the map), `LIGHT` or `DARK`. |
 | `MapZoomLevel` | Web map zoom level in `2..20` (VTM's limits), default 18. `of` rejects values out of range, `coerce` clamps them. |
 | `MapTilt` | Tilt in degrees in `0..65` (VTM's limits), default 60. `of` rejects values out of range and `NaN`, `coerce` clamps them (`NaN` becomes the default). |
 | `MapSettingsSource` | Input port. The app implements it and binds it with Hilt. |
@@ -82,6 +84,7 @@ Package `dev.giste.map`:
 |---|---|---|---|
 | `zoomLevel` | `MapZoomLevel` | 18 | How close the map is shown. Each level shows the ground twice as large as the one before. |
 | `tilt` | `MapTilt` | 60° | How much the map leans towards the horizon. 0° looks straight down. |
+| `theme` | `MapTheme` | `APP` | Whether the map is light, dark, or the same as the app. A change redraws the map in a new view, which starts again from the settings and the location. |
 
 A read-only map always shows these values. An interactive map starts with them and goes back to them whenever they change; in between, the user's gestures are kept. If the settings flow throws, `:map` logs it and uses the defaults. In Roadbook Navigator the rider sets them on the settings screen, within narrower ranges (see the `:settings` README).
 
@@ -100,6 +103,7 @@ The dates the site gave when the manager last checked for updates are kept in me
 - **No-backup folder.** Map files are hundreds of megabytes. Auto Backup would try to upload them from the normal files folder and fail over its size limit, so they live where Auto Backup does not look.
 - **Location only while there are maps.** The ViewModel collects the settings and the location only when maps are available, so a viewer that has nothing to draw does not keep the GPS busy.
 - **Heading up, bearing kept.** VTM's bearing is the map's rotation, so a heading of `h` turns the map by `-h`. Devices report no bearing when stopped, so a fix without one keeps the last bearing instead of snapping back to north.
+- **VTM's `DARK` theme for the dark map.** The light map is VTM's `DEFAULT` theme. For the dark one, these were compared on a device: TRONRENDER and NEWTRON (neon lines on black; their files only change in VTM-wide edits), `DEFAULT` with every color's lightness inverted through a `ThemeCallback`, and VTM's `DARK` (dark grey, based on the Biker theme and actively maintained). `DARK` was chosen, which is why VTM comes from JitPack (see above). `APP` counts the app as dark when the luminance of the Material `surface` color the map is drawn in is below 0.5, so `:map` follows the app's theme, however the app chooses it (a setting, the device's dark mode…), without the app passing anything.
 - **Location below the middle.** The location is drawn at VTM's view center 0.6 (below the middle of the view), as in the previous project, so more of the road ahead is visible.
 - **Starting point.** Before the first fix, the map is centered on the middle of the installed maps, rather than on a fixed place.
 - **Attribution not translated.** The map data's license (ODbL) requires crediting OpenStreetMap, and the OpenStreetMap Foundation's [attribution guidelines](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) name "© OpenStreetMap" as an accepted form, without covering translations. So `map_attribution` is that exact text, declared once with `translatable="false"` (AGENTS.md §8). The guidelines also ask for a way to reach the data's origin and license (e.g. a link to openstreetmap.org/copyright); the app does not offer one yet.
@@ -147,6 +151,7 @@ The dates the site gave when the manager last checked for updates are kept in me
 - `LocalMapFileRepositoryTest` also covers deleting: files in sub-folders, files already gone, paths outside the folder (direct or with `..`), files that are not maps, a folder the file system will not change (`setWritable(false)`), and a path with a NUL character, which `java.io.File` rejects with an `IOException`.
 - `MapViewModelTest` uses `FakeMapFileRepository`, `FakeMapLocationSource` (which counts its collectors), `FakeMapSettingsSource`, `FakeLogger` and `MainDispatcherRule`.
 - `MapCameraTest` runs VTM's pure-Java `MapPosition` on the JVM, and checks that `MapZoomLevel` and `MapTilt` match VTM's limits.
+- `MapStyleTest` checks which `MapTheme` draws a dark map, with the app in a light and in a dark theme, and which VTM theme each one loads. The OpenGL view itself is checked on a device.
 - `MapManagerViewModelTest` uses `FakeMapFileRepository`, which emits its `result` again each time it is set (as the real repository does after a change), and whose deletions answer a chosen `DeleteMapResult` and do not change the listed files.
 - `MapManagerContentTest` runs on Robolectric. It finds rows by `MapManagerTestTags.file(file)`, and the icon-only buttons and marks by their tags inside a row; sizes are compared with `Formatter.formatShortFileSize` in the test's locale.
 - `MapManagerContentTest` and `MapDownloaderContentTest` also check the lists' colors, with `textColor` and `iconColor` (`ColorReading.kt`). `iconColor` reads pixels, so its tests use native graphics.

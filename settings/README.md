@@ -83,6 +83,7 @@ The screen shows every stored setting:
 | Dashboard › Distances height (portrait) | `DashboardSettings.portraitDistances` | − and + in steps of 1 %, within 8 % – 12 % (default 8 %), and a restore icon |
 | Remote control › Remote | `RemoteSettings.model` | DND2 / Terra Pirata / Custom |
 | Remote control › Keys | `RemoteSettings.keys` | Each action with its keys on a button: disabled (grayed) for DND2 and Terra Pirata; for Custom, it opens `KeyCaptureDialog` |
+| Map › Map theme | `MapSettings.theme` | Icons: link (Same as the app, the default) / sun (Light) / moon (Dark), under the app's Theme icons |
 | Map › Map zoom | `MapSettings.zoomLevel` | − and + in steps of 1, within 15 – 20, and a restore icon |
 | Map › Map tilt | `MapSettings.tilt` | − and + in steps of 5°, within 0° – 60°, and a restore icon |
 | About › About and licences | — | A button that calls `onOpenAbout` |
@@ -102,6 +103,7 @@ Five Preferences DataStore files, each owned by its repository:
 | | `portrait_distances_percent` | `Int` | `DashboardSettings.portraitDistances`, in percent |
 | `settings_map` | `zoom_level` | `Int` | `MapSettings.zoomLevel` |
 | | `tilt_degrees` | `Double` | `MapSettings.tilt`, in degrees |
+| | `theme` | `String` | `MapSettings.theme`, by enum name; an unknown name reads as the default, `APP` |
 | `settings_remote` | `model` | `String` | `RemoteSettings.model`, by enum name |
 | | `custom_next_waypoint`, `custom_previous_waypoint`, `custom_increase_partial`, `custom_decrease_partial`, `custom_reset_partial` | `String` | The custom key codes of each action, comma-separated and sorted, e.g. `85,126`; empty for an action without keys |
 | `settings_roadbook` | `short_distance_threshold_meters` | `Double` | `RoadbookSettings.shortDistanceThreshold` |

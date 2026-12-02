@@ -21,6 +21,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.giste.map.MapSettings
+import dev.giste.map.MapTheme
 import dev.giste.map.MapTilt
 import dev.giste.map.MapZoomLevel
 import dev.giste.roadbook.RoadbookSettings
@@ -125,6 +126,7 @@ internal class SettingsViewModel @Inject constructor(
                 roadbook.shortDistanceThreshold < SHORT_DISTANCE_MAX,
             canRestoreShortDistanceThreshold =
                 roadbook.shortDistanceThreshold != ShortDistanceThreshold.DEFAULT,
+            mapTheme = map.theme,
             mapZoomLevel = map.zoomLevel,
             canDecreaseMapZoom = map.zoomLevel.value > MAP_ZOOM_RANGE.first,
             canIncreaseMapZoom = map.zoomLevel.value < MAP_ZOOM_RANGE.last,
@@ -268,6 +270,15 @@ internal class SettingsViewModel @Inject constructor(
                 it.copy(shortDistanceThreshold = ShortDistanceThreshold.DEFAULT)
             }
         }
+    }
+
+    /**
+     * Stores the map's [theme].
+     *
+     * @param theme the new map theme.
+     */
+    fun setMapTheme(theme: MapTheme) {
+        save { mapSettings.update { it.copy(theme = theme) } }
     }
 
     /** Shows the map one zoom level farther, down to the farthest the screen offers. */

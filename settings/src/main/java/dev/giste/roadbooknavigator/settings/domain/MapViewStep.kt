@@ -59,11 +59,12 @@ internal fun MapTilt.stepped(steps: Int): MapTilt =
 
 /**
  * These settings with the zoom level brought into [MAP_ZOOM_RANGE] and the tilt into
- * [MAP_TILT_RANGE], e.g. for a value stored by a version that offered more.
+ * [MAP_TILT_RANGE], e.g. for a value stored by a version that offered more. Every other setting
+ * is kept as it is.
  *
  * @return the settings within the ranges this app offers.
  */
-internal fun MapSettings.withinOfferedRanges(): MapSettings = MapSettings(
+internal fun MapSettings.withinOfferedRanges(): MapSettings = copy(
     zoomLevel = MapZoomLevel.of(zoomLevel.value.coerceIn(MAP_ZOOM_RANGE)),
     tilt = MapTilt.of(tilt.inDegrees.coerceIn(MAP_TILT_RANGE)),
 )

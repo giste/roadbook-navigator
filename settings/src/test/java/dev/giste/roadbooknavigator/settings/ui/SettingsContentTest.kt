@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import dev.giste.core.ui.theme.GisteTheme
 import dev.giste.geo.Distance
+import dev.giste.map.MapTheme
 import dev.giste.map.MapTilt
 import dev.giste.map.MapZoomLevel
 import dev.giste.roadbook.RoadbookStyle
@@ -105,6 +106,7 @@ class SettingsContentTest {
         canDecreaseShortDistanceThreshold = true,
         canIncreaseShortDistanceThreshold = true,
         canRestoreShortDistanceThreshold = false,
+        mapTheme = MapTheme.APP,
         mapZoomLevel = MapZoomLevel.DEFAULT,
         canDecreaseMapZoom = true,
         canIncreaseMapZoom = true,
@@ -138,6 +140,7 @@ class SettingsContentTest {
                     onDecreaseShortDistanceThreshold = { calls += "decrease" },
                     onIncreaseShortDistanceThreshold = { calls += "increase" },
                     onRestoreShortDistanceThreshold = { calls += "restore threshold" },
+                    onMapThemeChange = { calls += "map theme $it" },
                     onDecreaseMapZoom = { calls += "zoom out" },
                     onIncreaseMapZoom = { calls += "zoom in" },
                     onRestoreMapZoom = { calls += "restore zoom" },
@@ -182,6 +185,10 @@ class SettingsContentTest {
     /** The icon-only choice of [mode]. */
     private fun themeChoice(mode: ThemeMode) =
         composeRule.onNodeWithTag(SettingsTestTags.themeMode(mode)).performScrollTo()
+
+    /** The icon-only choice of the map [theme]. */
+    private fun mapThemeChoice(theme: MapTheme) =
+        composeRule.onNodeWithTag(SettingsTestTags.mapTheme(theme)).performScrollTo()
 
     /** The icon-only choice of [orientation]. */
     private fun orientationChoice(orientation: ScreenOrientation) =
@@ -244,6 +251,26 @@ class SettingsContentTest {
         themeChoice(ThemeMode.DARK).performClick()
 
         assertEquals(listOf("theme LIGHT", "theme DARK"), calls)
+    }
+
+    @Test
+    fun settingsContent_mapThemeChoices_showTheCurrentOne() {
+        show(defaults.copy(mapTheme = MapTheme.DARK))
+
+        composeRule.onNodeWithText("Map theme").performScrollTo().assertExists()
+        mapThemeChoice(MapTheme.DARK).assertIsSelected()
+        mapThemeChoice(MapTheme.LIGHT).assertIsNotSelected()
+        mapThemeChoice(MapTheme.APP).assertIsNotSelected()
+    }
+
+    @Test
+    fun settingsContent_mapThemePicked_reportsIt() {
+        show(defaults)
+
+        mapThemeChoice(MapTheme.LIGHT).performClick()
+        mapThemeChoice(MapTheme.DARK).performClick()
+
+        assertEquals(listOf("map theme LIGHT", "map theme DARK"), calls)
     }
 
     @Test
@@ -531,6 +558,7 @@ class SettingsContentTest {
                     onDecreaseShortDistanceThreshold = {},
                     onIncreaseShortDistanceThreshold = {},
                     onRestoreShortDistanceThreshold = {},
+                    onMapThemeChange = {},
                     onDecreaseMapZoom = {},
                     onIncreaseMapZoom = {},
                     onRestoreMapZoom = {},

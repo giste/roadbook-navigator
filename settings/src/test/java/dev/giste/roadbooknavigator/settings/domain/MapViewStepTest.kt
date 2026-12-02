@@ -18,6 +18,7 @@
 package dev.giste.roadbooknavigator.settings.domain
 
 import dev.giste.map.MapSettings
+import dev.giste.map.MapTheme
 import dev.giste.map.MapTilt
 import dev.giste.map.MapZoomLevel
 import org.junit.Assert.assertEquals
@@ -71,5 +72,12 @@ class MapViewStepTest {
             MapSettings(zoomLevel = MapZoomLevel.of(15), tilt = MapTilt.of(60.0)),
             settings.withinOfferedRanges(),
         )
+    }
+
+    @Test
+    fun withinOfferedRanges_valuesOutside_keepsTheTheme() {
+        val settings = MapSettings(zoomLevel = MapZoomLevel.of(2), theme = MapTheme.DARK)
+
+        assertEquals(MapTheme.DARK, settings.withinOfferedRanges().theme)
     }
 }

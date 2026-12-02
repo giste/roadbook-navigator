@@ -66,6 +66,7 @@ public fun SettingsScreen(
         onDecreaseShortDistanceThreshold = viewModel::decreaseShortDistanceThreshold,
         onIncreaseShortDistanceThreshold = viewModel::increaseShortDistanceThreshold,
         onRestoreShortDistanceThreshold = viewModel::restoreShortDistanceThreshold,
+        onMapThemeChange = viewModel::setMapTheme,
         onDecreaseMapZoom = viewModel::decreaseMapZoom,
         onIncreaseMapZoom = viewModel::increaseMapZoom,
         onRestoreMapZoom = viewModel::restoreMapZoom,

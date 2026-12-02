@@ -21,6 +21,7 @@ import android.view.KeyEvent
 import app.cash.turbine.test
 import dev.giste.geo.Distance
 import dev.giste.map.MapSettings
+import dev.giste.map.MapTheme
 import dev.giste.map.MapTilt
 import dev.giste.map.MapZoomLevel
 import dev.giste.roadbook.RoadbookSettings
@@ -83,6 +84,7 @@ class SettingsViewModelTest {
         canDecreaseShortDistanceThreshold = true,
         canIncreaseShortDistanceThreshold = true,
         canRestoreShortDistanceThreshold = false,
+        mapTheme = MapTheme.APP,
         mapZoomLevel = MapZoomLevel.DEFAULT,
         canDecreaseMapZoom = true,
         canIncreaseMapZoom = true,
@@ -494,6 +496,30 @@ class SettingsViewModelTest {
         advanceUntilIdle()
 
         assertEquals(MapSettings(tilt = MapTilt.of(30.0)), map.settings.value)
+    }
+
+    @Test
+    fun setMapTheme_storesItAndKeepsTheView() = runTest {
+        map.settings.value = MapSettings(zoomLevel = MapZoomLevel.of(16), tilt = MapTilt.of(30.0))
+
+        viewModel.setMapTheme(MapTheme.DARK)
+        advanceUntilIdle()
+
+        assertEquals(
+            MapSettings(zoomLevel = MapZoomLevel.of(16), tilt = MapTilt.of(30.0), theme = MapTheme.DARK),
+            map.settings.value,
+        )
+    }
+
+    @Test
+    fun uiState_storedMapTheme_isShown() = runTest {
+        map.settings.value = MapSettings(theme = MapTheme.LIGHT)
+
+        viewModel.uiState.test {
+            skipItems(1)
+
+            assertEquals(defaults.copy(mapTheme = MapTheme.LIGHT), awaitItem())
+        }
     }
 
     @Test

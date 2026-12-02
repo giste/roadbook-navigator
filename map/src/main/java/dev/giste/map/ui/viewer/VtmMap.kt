@@ -17,11 +17,13 @@
 
 package dev.giste.map.ui.viewer
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -35,7 +37,6 @@ import org.oscim.core.BoundingBox
 import org.oscim.layers.tile.buildings.BuildingLayer
 import org.oscim.layers.tile.vector.labeling.LabelLayer
 import org.oscim.map.Map
-import org.oscim.theme.internal.VtmThemes
 import org.oscim.tiling.source.mapfile.MapFileTileSource
 import org.oscim.tiling.source.mapfile.MultiMapFileTileSource
 
@@ -45,6 +46,9 @@ import org.oscim.tiling.source.mapfile.MultiMapFileTileSource
  */
 private const val MAP_VIEW_CENTER_Y: Float = 0.6f
 
+/** Below this relative luminance (0 is black, 1 is white) the app's surface counts as dark. */
+private const val DARK_LUMINANCE: Float = 0.5f
+
 
 /**
  * The map of [state], drawn by VTM's OpenGL `MapView`.
@@ -52,6 +56,11 @@ private const val MAP_VIEW_CENTER_Y: Float = 0.6f
  * It starts with the settings' zoom level and tilt, centered on the location, or on the middle of
  * the maps before the first fix. Every fix then moves the map to the location and turns it so the
  * bearing points up, in a short animation. A different set of files creates a new view.
+ *
+ * It is drawn light or dark as the settings' [MapSettings.theme] says. For
+ * [dev.giste.map.MapTheme.APP] it is dark when the Material surface color around it is dark, so
+ * it follows the app's theme without knowing how the app chooses it. Switching between light and
+ * dark also creates a new view, which starts again from the settings and the location.
  *
  * A read-only map ignores touches: they pass through to what is under it. VTM's `MapView` does
  * nothing with a touch when it is not clickable, so no gesture can pan, zoom, rotate or tilt it,
@@ -68,13 +77,17 @@ private const val MAP_VIEW_CENTER_Y: Float = 0.6f
  */
 @Composable
 internal fun VtmMap(state: MapUiState.Ready, interactive: Boolean, modifier: Modifier = Modifier) {
-    // The tile source is set once per view, so new files need a new view.
-    key(state.files) {
+    val appInDarkTheme = MaterialTheme.colorScheme.surface.luminance() < DARK_LUMINANCE
+    val dark = state.settings.theme.isDark(appInDarkTheme)
+    // The tile source and the theme are set once per view, so new files or colors need a new view.
+    key(state.files, dark) {
         val mapView = rememberMapView()
         // The settings applied last, so the update below sets the zoom and tilt only on a change.
         val applied = remember { AppliedSettings(state.settings) }
         AndroidView(
-            factory = { mapView.apply { map().setUp(state.files, state.settings, state.center) } },
+            factory = {
+                mapView.apply { map().setUp(state.files, state.settings, state.center, dark) }
+            },
             modifier = modifier,
             update = { view ->
                 view.isClickable = interactive
@@ -137,8 +150,8 @@ private fun rememberMapView(): MapView {
 }
 
 /**
- * Sets up a new map: the files as one vector source with buildings and labels, the default theme,
- * and the starting position.
+ * Sets up a new map: the files as one vector source with buildings and labels, the light or dark
+ * theme, and the starting position.
  *
  * It has no scale bar: the map is read in glances at a fixed zoom level, and distances are read
  * elsewhere (in Roadbook Navigator, on the odometer), so a scale would only add clutter.
@@ -146,8 +159,14 @@ private fun rememberMapView(): MapView {
  * @param files the map files to draw.
  * @param settings the starting zoom level and tilt.
  * @param center the starting center, or `null` to start at the middle of the maps.
+ * @param dark whether the map is drawn with the dark theme.
  */
-private fun Map.setUp(files: List<MapFile>, settings: MapSettings, center: MapCenter?) {
+private fun Map.setUp(
+    files: List<MapFile>,
+    settings: MapSettings,
+    center: MapCenter?,
+    dark: Boolean,
+) {
     val fileSources = files.map { file -> MapFileTileSource().apply { setMapFile(file.path) } }
     val source = MultiMapFileTileSource().apply { fileSources.forEach(::add) }
     // Opens the files. If one was removed or damaged since it was checked, VTM logs it and draws
@@ -155,7 +174,7 @@ private fun Map.setUp(files: List<MapFile>, settings: MapSettings, center: MapCe
     val tileLayer = setBaseMap(source)
     layers().add(BuildingLayer(this, tileLayer))
     layers().add(LabelLayer(this, tileLayer))
-    setTheme(VtmThemes.DEFAULT)
+    setTheme(vtmTheme(dark))
     viewport().setMapViewCenterY(MAP_VIEW_CENTER_Y)
 
     val start = mapPosition.applySettings(settings)
