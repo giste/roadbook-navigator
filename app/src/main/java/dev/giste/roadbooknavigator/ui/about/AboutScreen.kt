@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -61,6 +62,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.giste.core.ui.component.ScrollbarDefaults
+import dev.giste.core.ui.component.verticalScrollbar
 import dev.giste.core.ui.theme.GisteTheme
 import dev.giste.roadbooknavigator.BuildConfig
 import dev.giste.roadbooknavigator.R
@@ -180,10 +183,13 @@ internal fun AboutContent(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
+        val listState = rememberLazyListState()
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding),
+                .padding(padding)
+                .verticalScrollbar(listState, ScrollbarDefaults.color),
+            state = listState,
             contentPadding = PaddingValues(dimensions.spacingMedium),
             verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium),
         ) {
@@ -359,8 +365,11 @@ private fun LicencesDialog(
         },
         title = { Text(library.name) },
         text = {
+            val scrollState = rememberScrollState()
             Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
+                modifier = Modifier
+                    .verticalScrollbar(scrollState, ScrollbarDefaults.color)
+                    .verticalScroll(scrollState),
                 verticalArrangement = Arrangement.spacedBy(GisteTheme.dimensions.spacingMedium),
             ) {
                 library.licences.forEach { licence ->

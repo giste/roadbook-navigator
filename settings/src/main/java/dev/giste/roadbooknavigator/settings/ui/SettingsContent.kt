@@ -61,6 +61,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import dev.giste.core.ui.component.ScrollbarDefaults
+import dev.giste.core.ui.component.verticalScrollbar
 import dev.giste.core.ui.theme.GisteTheme
 import dev.giste.geo.Distance
 import dev.giste.map.MapTheme
@@ -377,9 +379,11 @@ private fun SettingsSections(
     // The action whose key is being captured, if any.
     var capturing by rememberSaveable { mutableStateOf<RemoteAction?>(null) }
     val editable = state.remoteModel == RemoteModel.CUSTOM
+    val scrollState = rememberScrollState()
     Column(
         modifier = modifier
-            .verticalScroll(rememberScrollState())
+            .verticalScrollbar(scrollState, ScrollbarDefaults.color)
+            .verticalScroll(scrollState)
             .padding(dimensions.spacingMedium),
         verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium),
     ) {
