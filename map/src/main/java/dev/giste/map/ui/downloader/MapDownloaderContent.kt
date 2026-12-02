@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -54,6 +55,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import dev.giste.core.ui.component.ScrollbarDefaults
+import dev.giste.core.ui.component.verticalScrollbar
 import dev.giste.core.ui.theme.GisteTheme
 import dev.giste.map.R
 import dev.giste.map.domain.FileSize
@@ -267,7 +270,11 @@ private fun EntryList(
     onCancelRequest: (RemoteMapEntry.MapFile) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    LazyColumn(modifier = modifier) {
+    val listState = rememberLazyListState()
+    LazyColumn(
+        modifier = modifier.verticalScrollbar(listState, ScrollbarDefaults.color),
+        state = listState,
+    ) {
         // A folder and a map file never share a name (a map file ends in ".map"), so names are
         // unique keys; the type keeps them apart anyway.
         items(state.entries, key = { "${it::class.simpleName}/${it.name}" }) { entry ->

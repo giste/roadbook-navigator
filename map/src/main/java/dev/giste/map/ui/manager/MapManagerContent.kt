@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -61,6 +62,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.giste.core.ui.component.ScrollbarDefaults
+import dev.giste.core.ui.component.verticalScrollbar
 import dev.giste.core.ui.theme.GisteTheme
 import dev.giste.map.R
 import dev.giste.map.domain.FileSize
@@ -312,8 +315,12 @@ private fun MapFileList(
     val dimensions = GisteTheme.dimensions
     // The button's height, the scaffold's margin under it and the same again above it.
     val bottomPadding = if (clearOfAddButton) dimensions.minTouchTarget + dimensions.spacingMedium * 2 else 0.dp
+    val listState = rememberLazyListState()
     LazyColumn(
-        modifier = modifier.testTag(MapManagerTestTags.LIST),
+        modifier = modifier
+            .testTag(MapManagerTestTags.LIST)
+            .verticalScrollbar(listState, ScrollbarDefaults.color),
+        state = listState,
         contentPadding = PaddingValues(bottom = bottomPadding),
     ) {
         // Only while some file has something to show there, so rows keep their room for the name.
