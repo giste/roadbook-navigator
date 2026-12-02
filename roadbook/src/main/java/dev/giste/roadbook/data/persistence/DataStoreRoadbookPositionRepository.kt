@@ -24,7 +24,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import dev.giste.core.logging.Logger
 import dev.giste.roadbook.domain.roadbook.RoadbookPositionRepository
-import dev.giste.roadbook.domain.roadbook.WaypointNumber
+import dev.giste.roadbook.domain.roadbook.RoadbookPosition
 import java.io.IOException
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
@@ -44,8 +44,11 @@ import kotlinx.coroutines.sync.withLock
  * the position while the process lives. Every change is written at once: the position changes
  * once per waypoint, not continuously.
  *
- * Storage failures never escape. A failed read starts from [WaypointNumber.FIRST], an invalid
- * stored value (below 1) is read as [WaypointNumber.FIRST], and a failed write keeps the position
+ * The position is stored as its value: 0 for the header, or the number of the waypoint at the
+ * top.
+ *
+ * Storage failures never escape. A failed read starts from [RoadbookPosition.HEADER], an invalid
+ * stored value (negative) is read as [RoadbookPosition.HEADER], and a failed write keeps the position
  * in memory. All are logged.
  *
  * It must be a singleton: two instances would each keep their own copy of the position.
@@ -62,13 +65,13 @@ internal class DataStoreRoadbookPositionRepository @Inject constructor(
     private val mutex = Mutex()
 
     /** The current position, or `null` until it has been read from [dataStore]. */
-    private val current = MutableStateFlow<WaypointNumber?>(null)
+    private val current = MutableStateFlow<RoadbookPosition?>(null)
 
-    override val position: Flow<WaypointNumber> = current
+    override val position: Flow<RoadbookPosition> = current
         .onStart { mutex.withLock { loadIfNeeded() } }
         .filterNotNull()
 
-    override suspend fun save(position: WaypointNumber) {
+    override suspend fun save(position: RoadbookPosition) {
         mutex.withLock {
             current.value = position
             try {
@@ -90,20 +93,20 @@ internal class DataStoreRoadbookPositionRepository @Inject constructor(
         val preferences = try {
             dataStore.data.first()
         } catch (error: IOException) {
-            logger.e(error, "Could not read the roadbook position, using the first waypoint")
+            logger.e(error, "Could not read the roadbook position, using the header")
             emptyPreferences()
         }
         current.value = preferences.position()
     }
 
-    /** Reads the stored position, or [WaypointNumber.FIRST] if it is missing or invalid. */
-    private fun Preferences.position(): WaypointNumber {
-        val number = this[POSITION_KEY] ?: return WaypointNumber.FIRST
-        if (number < WaypointNumber.FIRST.value) {
-            logger.w("Invalid stored roadbook position: %d, using the first waypoint", number)
-            return WaypointNumber.FIRST
+    /** Reads the stored position, or [RoadbookPosition.HEADER] if it is missing or invalid. */
+    private fun Preferences.position(): RoadbookPosition {
+        val value = this[POSITION_KEY] ?: return RoadbookPosition.HEADER
+        if (value < RoadbookPosition.HEADER.value) {
+            logger.w("Invalid stored roadbook position: %d, using the header", value)
+            return RoadbookPosition.HEADER
         }
-        return WaypointNumber(number)
+        return RoadbookPosition(value)
     }
 
     internal companion object {
@@ -111,7 +114,7 @@ internal class DataStoreRoadbookPositionRepository @Inject constructor(
         /** Name of the DataStore file. Prefixed with the module name (AGENTS.md §7). */
         const val FILE_NAME: String = "roadbook_state"
 
-        /** The number of the waypoint shown at the top. */
-        val POSITION_KEY: Preferences.Key<Int> = intPreferencesKey("top_waypoint_number")
+        /** What is shown at the top: 0 for the header, or the number of the waypoint. */
+        val POSITION_KEY: Preferences.Key<Int> = intPreferencesKey("top_position")
     }
 }

@@ -38,25 +38,25 @@ class MoveRoadbookUseCaseTest {
 
     @Test
     fun invoke_next_savesNextWaypoint() = runTest {
-        positionRepository.position.value = WaypointNumber(2)
+        positionRepository.position.value = RoadbookPosition(2)
 
         moveRoadbook(MoveDirection.NEXT)
 
-        assertEquals(listOf(WaypointNumber(3)), positionRepository.saved)
+        assertEquals(listOf(RoadbookPosition(3)), positionRepository.saved)
     }
 
     @Test
     fun invoke_previous_savesPreviousWaypoint() = runTest {
-        positionRepository.position.value = WaypointNumber(2)
+        positionRepository.position.value = RoadbookPosition(2)
 
         moveRoadbook(MoveDirection.PREVIOUS)
 
-        assertEquals(listOf(WaypointNumber(1)), positionRepository.saved)
+        assertEquals(listOf(RoadbookPosition(1)), positionRepository.saved)
     }
 
     @Test
     fun invoke_nextAtLastWaypoint_savesNothing() = runTest {
-        positionRepository.position.value = WaypointNumber(3)
+        positionRepository.position.value = RoadbookPosition(3)
 
         moveRoadbook(MoveDirection.NEXT)
 
@@ -64,7 +64,23 @@ class MoveRoadbookUseCaseTest {
     }
 
     @Test
-    fun invoke_previousAtFirstWaypoint_savesNothing() = runTest {
+    fun invoke_nextAtHeader_savesFirstWaypoint() = runTest {
+        moveRoadbook(MoveDirection.NEXT)
+
+        assertEquals(listOf(RoadbookPosition(1)), positionRepository.saved)
+    }
+
+    @Test
+    fun invoke_previousAtFirstWaypoint_savesHeader() = runTest {
+        positionRepository.position.value = RoadbookPosition(1)
+
+        moveRoadbook(MoveDirection.PREVIOUS)
+
+        assertEquals(listOf(RoadbookPosition.HEADER), positionRepository.saved)
+    }
+
+    @Test
+    fun invoke_previousAtHeader_savesNothing() = runTest {
         moveRoadbook(MoveDirection.PREVIOUS)
 
         assertTrue(positionRepository.saved.isEmpty())
@@ -73,16 +89,16 @@ class MoveRoadbookUseCaseTest {
     @Test
     fun invoke_previousFromPastLastWaypoint_movesBackFromLastOne() = runTest {
         // E.g. a position saved for a longer roadbook.
-        positionRepository.position.value = WaypointNumber(50)
+        positionRepository.position.value = RoadbookPosition(50)
 
         moveRoadbook(MoveDirection.PREVIOUS)
 
-        assertEquals(listOf(WaypointNumber(2)), positionRepository.saved)
+        assertEquals(listOf(RoadbookPosition(2)), positionRepository.saved)
     }
 
     @Test
     fun invoke_nextFromPastLastWaypoint_savesNothing() = runTest {
-        positionRepository.position.value = WaypointNumber(50)
+        positionRepository.position.value = RoadbookPosition(50)
 
         moveRoadbook(MoveDirection.NEXT)
 

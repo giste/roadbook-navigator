@@ -142,56 +142,78 @@ class RoadbookTest {
     }
 
     @Test
-    fun coerceWaypointNumber_withinRoadbook_isUnchanged() {
-        assertEquals(WaypointNumber(2), threeWaypoints.coerceWaypointNumber(WaypointNumber(2)))
+    fun lastPosition_isLastWaypoint() {
+        assertEquals(RoadbookPosition(3), threeWaypoints.lastPosition)
     }
 
     @Test
-    fun coerceWaypointNumber_lastWaypoint_isUnchanged() {
-        assertEquals(WaypointNumber(3), threeWaypoints.coerceWaypointNumber(WaypointNumber(3)))
+    fun coercePosition_header_isUnchanged() {
+        val coerced = threeWaypoints.coercePosition(RoadbookPosition.HEADER)
+
+        assertEquals(RoadbookPosition.HEADER, coerced)
     }
 
     @Test
-    fun coerceWaypointNumber_pastLastWaypoint_isLastWaypoint() {
-        assertEquals(WaypointNumber(3), threeWaypoints.coerceWaypointNumber(WaypointNumber(50)))
+    fun coercePosition_withinRoadbook_isUnchanged() {
+        assertEquals(RoadbookPosition(2), threeWaypoints.coercePosition(RoadbookPosition(2)))
     }
 
     @Test
-    fun waypointNumberAfter_middleWaypoint_isNextOne() {
-        assertEquals(WaypointNumber(3), threeWaypoints.waypointNumberAfter(WaypointNumber(2)))
+    fun coercePosition_lastWaypoint_isUnchanged() {
+        assertEquals(RoadbookPosition(3), threeWaypoints.coercePosition(RoadbookPosition(3)))
     }
 
     @Test
-    fun waypointNumberAfter_lastWaypoint_staysAtLastOne() {
-        assertEquals(WaypointNumber(3), threeWaypoints.waypointNumberAfter(WaypointNumber(3)))
+    fun coercePosition_pastLastWaypoint_isLastWaypoint() {
+        assertEquals(RoadbookPosition(3), threeWaypoints.coercePosition(RoadbookPosition(50)))
     }
 
     @Test
-    fun waypointNumberAfter_pastLastWaypoint_isLastOne() {
-        assertEquals(WaypointNumber(3), threeWaypoints.waypointNumberAfter(WaypointNumber(50)))
+    fun positionAfter_header_isFirstWaypoint() {
+        assertEquals(RoadbookPosition(1), threeWaypoints.positionAfter(RoadbookPosition.HEADER))
     }
 
     @Test
-    fun waypointNumberBefore_middleWaypoint_isPreviousOne() {
-        assertEquals(WaypointNumber(1), threeWaypoints.waypointNumberBefore(WaypointNumber(2)))
+    fun positionAfter_middleWaypoint_isNextOne() {
+        assertEquals(RoadbookPosition(3), threeWaypoints.positionAfter(RoadbookPosition(2)))
     }
 
     @Test
-    fun waypointNumberBefore_firstWaypoint_staysAtFirstOne() {
-        val before = threeWaypoints.waypointNumberBefore(WaypointNumber.FIRST)
-
-        assertEquals(WaypointNumber.FIRST, before)
+    fun positionAfter_lastWaypoint_staysAtLastOne() {
+        assertEquals(RoadbookPosition(3), threeWaypoints.positionAfter(RoadbookPosition(3)))
     }
 
     @Test
-    fun waypointNumberBefore_pastLastWaypoint_isOneBeforeLast() {
-        assertEquals(WaypointNumber(2), threeWaypoints.waypointNumberBefore(WaypointNumber(50)))
+    fun positionAfter_pastLastWaypoint_isLastOne() {
+        assertEquals(RoadbookPosition(3), threeWaypoints.positionAfter(RoadbookPosition(50)))
     }
 
     @Test
-    fun waypointNumberAfter_singleWaypoint_staysAtIt() {
+    fun positionBefore_middleWaypoint_isPreviousOne() {
+        assertEquals(RoadbookPosition(1), threeWaypoints.positionBefore(RoadbookPosition(2)))
+    }
+
+    @Test
+    fun positionBefore_firstWaypoint_isHeader() {
+        assertEquals(RoadbookPosition.HEADER, threeWaypoints.positionBefore(RoadbookPosition(1)))
+    }
+
+    @Test
+    fun positionBefore_header_staysAtHeader() {
+        val before = threeWaypoints.positionBefore(RoadbookPosition.HEADER)
+
+        assertEquals(RoadbookPosition.HEADER, before)
+    }
+
+    @Test
+    fun positionBefore_pastLastWaypoint_isOneBeforeLast() {
+        assertEquals(RoadbookPosition(2), threeWaypoints.positionBefore(RoadbookPosition(50)))
+    }
+
+    @Test
+    fun positionAfter_singleWaypoint_staysAtIt() {
         val roadbook = Roadbook(waypoints = listOf(testWaypoint(1)))
 
-        assertEquals(WaypointNumber.FIRST, roadbook.waypointNumberAfter(WaypointNumber.FIRST))
+        assertEquals(RoadbookPosition(1), roadbook.positionAfter(RoadbookPosition(1)))
     }
 }

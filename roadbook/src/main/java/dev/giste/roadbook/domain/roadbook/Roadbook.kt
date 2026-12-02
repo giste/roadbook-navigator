@@ -69,38 +69,46 @@ internal data class Roadbook(
     val lastWaypointNumber: WaypointNumber
         get() = waypoints.last().number
 
+    /** The last position: the last waypoint at the top. */
+    val lastPosition: RoadbookPosition
+        get() = RoadbookPosition.of(lastWaypointNumber)
+
     /**
-     * Keeps [number] within the waypoints of this roadbook.
+     * Keeps [position] within this roadbook.
      *
      * A position may come from storage or from a previous roadbook, so it may be past the last
-     * waypoint (e.g. after importing a shorter roadbook). It can never be before the first one,
-     * because waypoint numbers start at 1.
+     * waypoint (e.g. after importing a shorter roadbook). It can never be before the header,
+     * because positions are never negative.
      *
-     * @param number a waypoint number, possibly past the last waypoint.
-     * @return [number], or [lastWaypointNumber] when [number] is past it.
+     * @param position a position, possibly past the last waypoint.
+     * @return [position], or [lastPosition] when [position] is past it.
      */
-    fun coerceWaypointNumber(number: WaypointNumber): WaypointNumber =
-        minOf(number, lastWaypointNumber)
+    fun coercePosition(position: RoadbookPosition): RoadbookPosition =
+        minOf(position, lastPosition)
 
     /**
-     * The waypoint after [number], or the last one when there is none.
+     * The position after [position]: the next waypoint, or the first one from the header.
      *
-     * @param number the current waypoint. It is first kept within the roadbook with
-     * [coerceWaypointNumber].
-     * @return the number of the next waypoint, or [lastWaypointNumber] at the end.
+     * @param position the current position. It is first kept within the roadbook with
+     * [coercePosition].
+     * @return the next position, or [lastPosition] at the end.
      */
-    fun waypointNumberAfter(number: WaypointNumber): WaypointNumber =
-        coerceWaypointNumber(WaypointNumber(coerceWaypointNumber(number).value + 1))
+    fun positionAfter(position: RoadbookPosition): RoadbookPosition =
+        coercePosition(RoadbookPosition(coercePosition(position).value + 1))
 
     /**
-     * The waypoint before [number], or the first one when there is none.
+     * The position before [position]: the previous waypoint, or the header from the first one.
      *
-     * @param number the current waypoint. It is first kept within the roadbook with
-     * [coerceWaypointNumber].
-     * @return the number of the previous waypoint, or [WaypointNumber.FIRST] at the start.
+     * @param position the current position. It is first kept within the roadbook with
+     * [coercePosition].
+     * @return the previous position, or [RoadbookPosition.HEADER] at the start.
      */
-    fun waypointNumberBefore(number: WaypointNumber): WaypointNumber {
-        val current = coerceWaypointNumber(number)
-        return if (current == WaypointNumber.FIRST) current else WaypointNumber(current.value - 1)
+    fun positionBefore(position: RoadbookPosition): RoadbookPosition {
+        val current = coercePosition(position)
+        return if (current == RoadbookPosition.HEADER) {
+            current
+        } else {
+            RoadbookPosition(current.value - 1)
+        }
     }
 }

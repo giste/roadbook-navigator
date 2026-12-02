@@ -21,7 +21,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import dev.giste.roadbook.FakeLogger
-import dev.giste.roadbook.domain.roadbook.WaypointNumber
+import dev.giste.roadbook.domain.roadbook.RoadbookPosition
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -57,11 +57,11 @@ class DataStoreRoadbookPositionRepositoryIntegrationTest {
         )
 
     @Test
-    fun position_newFile_emitsFirstWaypoint() = runTest {
+    fun position_newFile_emitsHeader() = runTest {
         val job = Job()
         val repository = DataStoreRoadbookPositionRepository(openDataStore(job), logger)
 
-        assertEquals(WaypointNumber.FIRST, repository.position.first())
+        assertEquals(RoadbookPosition.HEADER, repository.position.first())
         job.cancelAndJoin()
     }
 
@@ -69,13 +69,29 @@ class DataStoreRoadbookPositionRepositoryIntegrationTest {
     fun save_savedPosition_isReadAfterReopeningTheFile() = runTest {
         val firstJob = Job()
         DataStoreRoadbookPositionRepository(openDataStore(firstJob), logger)
-            .save(WaypointNumber(7))
+            .save(RoadbookPosition(7))
         firstJob.cancelAndJoin()
 
         val secondJob = Job()
         val reopened = DataStoreRoadbookPositionRepository(openDataStore(secondJob), logger)
 
-        assertEquals(WaypointNumber(7), reopened.position.first())
+        assertEquals(RoadbookPosition(7), reopened.position.first())
+        secondJob.cancelAndJoin()
+    }
+
+    @Test
+    fun save_headerAfterWaypoint_isReadAfterReopeningTheFile() = runTest {
+        val firstJob = Job()
+        DataStoreRoadbookPositionRepository(openDataStore(firstJob), logger).run {
+            save(RoadbookPosition(7))
+            save(RoadbookPosition.HEADER)
+        }
+        firstJob.cancelAndJoin()
+
+        val secondJob = Job()
+        val reopened = DataStoreRoadbookPositionRepository(openDataStore(secondJob), logger)
+
+        assertEquals(RoadbookPosition.HEADER, reopened.position.first())
         secondJob.cancelAndJoin()
     }
 }

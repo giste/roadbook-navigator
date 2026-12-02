@@ -22,7 +22,8 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 
 /**
- * Moves the roadbook one waypoint forward or back, and saves the new position.
+ * Moves the roadbook one step forward or back, and saves the new position. A step goes from one
+ * waypoint to the next, or between the header and the first waypoint.
  *
  * The saved position may not belong to the current roadbook (e.g. it is past its last waypoint),
  * so it is first kept within the roadbook. Nothing changes at either end, or when there is no
@@ -39,7 +40,7 @@ internal class MoveRoadbookUseCase @Inject constructor(
 ) {
 
     /**
-     * Moves the roadbook one waypoint in [direction].
+     * Moves the roadbook one step in [direction].
      *
      * @param direction where to move.
      */
@@ -51,13 +52,13 @@ internal class MoveRoadbookUseCase @Inject constructor(
                 return
             }
         }
-        val current = roadbook.coerceWaypointNumber(positionRepository.position.first())
+        val current = roadbook.coercePosition(positionRepository.position.first())
         val target = when (direction) {
-            MoveDirection.NEXT -> roadbook.waypointNumberAfter(current)
-            MoveDirection.PREVIOUS -> roadbook.waypointNumberBefore(current)
+            MoveDirection.NEXT -> roadbook.positionAfter(current)
+            MoveDirection.PREVIOUS -> roadbook.positionBefore(current)
         }
         if (target == current) {
-            logger.d("The roadbook cannot move %s from waypoint %s", direction, current)
+            logger.d("The roadbook cannot move %s from position %s", direction, current)
             return
         }
         positionRepository.save(target)
@@ -67,9 +68,9 @@ internal class MoveRoadbookUseCase @Inject constructor(
 /** Where [MoveRoadbookUseCase] moves the roadbook. */
 internal enum class MoveDirection {
 
-    /** Forward: the next waypoint is shown at the top. */
+    /** Forward: the next waypoint is shown at the top (the first one, from the header). */
     NEXT,
 
-    /** Back: the previous waypoint is shown at the top. */
+    /** Back: the previous waypoint is shown at the top (the header, from the first one). */
     PREVIOUS,
 }
