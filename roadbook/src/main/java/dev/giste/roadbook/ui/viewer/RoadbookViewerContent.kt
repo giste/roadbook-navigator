@@ -94,6 +94,7 @@ internal object RoadbookViewerTestTags {
  * @param onScrollStopped called with the header or waypoint at the top each time the list stops
  * scrolling.
  * @param modifier the modifier applied to the viewer.
+ * @param headerLogo the app's logo, shown in the roadbook's header, or `null` for none.
  */
 @Composable
 internal fun RoadbookViewerContent(
@@ -104,6 +105,7 @@ internal fun RoadbookViewerContent(
     onSetPartial: (Distance) -> Unit,
     onScrollStopped: (RoadbookPosition) -> Unit,
     modifier: Modifier = Modifier,
+    headerLogo: (@Composable () -> Unit)? = null,
 ) {
     RoadbookTheme(style = state.shownStyle()) {
         val dimensions = GisteTheme.dimensions
@@ -141,6 +143,7 @@ internal fun RoadbookViewerContent(
                             content = roadbook,
                             onSetPartial = onSetPartial,
                             onScrollStopped = onScrollStopped,
+                            headerLogo = headerLogo,
                         )
                     }
                 }
@@ -204,6 +207,7 @@ private fun RoadbookList(
     onSetPartial: (Distance) -> Unit,
     onScrollStopped: (RoadbookPosition) -> Unit,
     modifier: Modifier = Modifier,
+    headerLogo: (@Composable () -> Unit)? = null,
 ) {
     val listState = rememberLazyListState(
         initialFirstVisibleItemIndex = content.position.toListIndex(),
@@ -233,7 +237,9 @@ private fun RoadbookList(
             contentPadding = PaddingValues(bottom = (maxHeight - rowHeight).coerceAtLeast(0.dp)),
             modifier = Modifier.fillMaxSize(),
         ) {
-            item(key = HEADER_KEY) { RoadbookHeader() }
+            item(key = HEADER_KEY) {
+                RoadbookHeader(roadbook = content.roadbook, logo = headerLogo)
+            }
             items(items = content.roadbook.waypoints, key = { it.number.value }) { waypoint ->
                 WaypointItem(
                     waypoint = waypoint,

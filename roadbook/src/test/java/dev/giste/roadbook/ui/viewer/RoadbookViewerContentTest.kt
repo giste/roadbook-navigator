@@ -17,18 +17,22 @@
 
 package dev.giste.roadbook.ui.viewer
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -36,8 +40,10 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -104,7 +110,11 @@ class RoadbookViewerContentTest {
     /** Switches between touch and key input, as a remote control's key does. */
     private lateinit var inputModeManager: InputModeManager
 
-    private fun show(initial: RoadbookUiState, showImportButton: Boolean = true) {
+    private fun show(
+        initial: RoadbookUiState,
+        showImportButton: Boolean = true,
+        headerLogo: (@Composable () -> Unit)? = null,
+    ) {
         state = initial
         rule.setContent {
             inputModeManager = LocalInputModeManager.current
@@ -116,6 +126,7 @@ class RoadbookViewerContentTest {
                     onImportFailureShown = { failuresShown++ },
                     onSetPartial = { setPartials += it },
                     onScrollStopped = { scrollStops += it },
+                    headerLogo = headerLogo,
                 )
             }
         }
@@ -202,6 +213,17 @@ class RoadbookViewerContentTest {
             .fetchSemanticsNode().size.height
         val rowHeight = waypointRows().first().size.height
         assertEquals(HEADER_HEIGHT_IN_ROWS * rowHeight, headerHeight.toFloat(), TOLERANCE_PX * 2)
+    }
+
+    @Test
+    fun content_headerLogo_isShownInTheHeader() {
+        show(
+            RoadbookUiState(roadbook = content(position = 0)),
+            headerLogo = { Box(modifier = Modifier.size(10.dp).testTag("test_logo")) },
+        )
+
+        val inHeader = hasAnyAncestor(hasTestTag(RoadbookViewerTestTags.HEADER))
+        rule.onNode(hasTestTag("test_logo") and inHeader).assertIsDisplayed()
     }
 
     @Test

@@ -17,6 +17,9 @@
 
 package dev.giste.roadbooknavigator.integration
 
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
@@ -32,6 +35,7 @@ import dev.giste.odometer.OdometerController
 import dev.giste.roadbook.RoadbookController
 import dev.giste.roadbooknavigator.MainActivity
 import dev.giste.roadbooknavigator.domain.coordination.RoadbookOdometerCoordinator
+import dev.giste.roadbooknavigator.ui.AppLogoTestTags
 import dev.giste.roadbooknavigator.ui.dashboard.DashboardTestTags
 import dev.giste.roadbooknavigator.ui.dashboard.pressNumpadKeys
 import javax.inject.Inject
@@ -93,6 +97,18 @@ class DashboardIntegrationTest {
         roadbook.importExample()
 
         composeRule.awaitPartial("0.00")
+    }
+
+    @Test
+    fun importRoadbook_opensAtItsHeaderWithTheAppLogo() {
+        roadbook.importExample()
+
+        // route_example.rn2 has no name and four shown waypoints.
+        composeRule.awaitText("4 waypoints")
+        composeRule.onNodeWithText("Untitled roadbook").assertIsDisplayed()
+        composeRule.onNode(
+            hasTestTag(AppLogoTestTags.LOGO) and hasAnyAncestor(hasTestTag(ROADBOOK_HEADER_TAG)),
+        ).assertIsDisplayed()
     }
 
     @Test
@@ -160,5 +176,8 @@ class DashboardIntegrationTest {
          * here.
          */
         const val ROADBOOK_IMPORT_TAG = "roadbook_viewer_import"
+
+        /** The tag of the roadbook's header: `RoadbookViewerTestTags.HEADER`, repeated likewise. */
+        const val ROADBOOK_HEADER_TAG = "roadbook_viewer_header"
     }
 }

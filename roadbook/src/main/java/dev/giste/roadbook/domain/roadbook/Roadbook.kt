@@ -69,6 +69,16 @@ internal data class Roadbook(
     val lastWaypointNumber: WaypointNumber
         get() = waypoints.last().number
 
+    /**
+     * The length of the roadbook: the distance from its first waypoint to its last one, along the
+     * route, through the waypoints that are not shown too. It is the sum of the distances of every
+     * waypoint from the previous one, so it does not depend on where the partial is reset.
+     */
+    val totalDistance: Distance
+        get() = waypoints.fold(Distance.ZERO) { total, waypoint ->
+            total + waypoint.distanceFromPrevious
+        }
+
     /** The last position: the last waypoint at the top. */
     val lastPosition: RoadbookPosition
         get() = RoadbookPosition.of(lastWaypointNumber)
