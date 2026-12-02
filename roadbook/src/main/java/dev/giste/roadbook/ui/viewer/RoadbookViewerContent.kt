@@ -56,6 +56,7 @@ import dev.giste.geo.Distance
 import dev.giste.roadbook.ImportRoadbookFailure
 import dev.giste.roadbook.R
 import dev.giste.roadbook.RoadbookStyle
+import dev.giste.roadbook.domain.roadbook.RoadbookPosition
 import dev.giste.roadbook.ui.theme.RoadbookColors
 import dev.giste.roadbook.ui.theme.RoadbookTheme
 import dev.giste.roadbook.ui.waypoint.ROW_ASPECT_RATIO
@@ -68,15 +69,18 @@ internal object RoadbookViewerTestTags {
 
     /** The floating import button: it shows only an icon. */
     const val IMPORT: String = "roadbook_viewer_import"
+
+    /** The header of the roadbook, above its first waypoint. */
+    const val HEADER: String = "roadbook_viewer_header"
 }
 
 /**
  * The roadbook viewer, without state of its own: it shows [state] and reports what the user does.
  *
  * It shows a progress indicator while loading or importing, a message when there is no roadbook
- * to show, or the roadbook as a list of waypoints kept at the saved position. A floating import
- * button sits at the bottom end in every one of them, the same with or without a roadbook, and is
- * hidden while importing. A failed import is reported in a snackbar.
+ * to show, or the roadbook as its header followed by its waypoints, kept at the saved position.
+ * A floating import button sits at the bottom end in every one of them, the same with or without
+ * a roadbook, and is hidden while importing. A failed import is reported in a snackbar.
  *
  * The roadbook style colors a roadbook only: with none to show, the viewer is in the app theme's
  * colors whatever the style.
@@ -87,8 +91,8 @@ internal object RoadbookViewerTestTags {
  * @param onImportClick called when the user asks to import a roadbook.
  * @param onImportFailureShown called once a failed import has been reported.
  * @param onSetPartial called with the partial of a waypoint whose distances were long-pressed.
- * @param onScrollStopped called with the index of the first visible waypoint, from 0, each time
- * the list stops scrolling.
+ * @param onScrollStopped called with the header or waypoint at the top each time the list stops
+ * scrolling.
  * @param modifier the modifier applied to the viewer.
  */
 @Composable
@@ -98,7 +102,7 @@ internal fun RoadbookViewerContent(
     onImportClick: () -> Unit,
     onImportFailureShown: () -> Unit,
     onSetPartial: (Distance) -> Unit,
-    onScrollStopped: (Int) -> Unit,
+    onScrollStopped: (RoadbookPosition) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     RoadbookTheme(style = state.shownStyle()) {
@@ -176,16 +180,19 @@ private fun RoadbookUiState.shownStyle(): RoadbookStyle = when (roadbook) {
 }
 
 /**
- * The waypoints of the roadbook, one under the other, starting at the saved position.
+ * The roadbook as a list: its header, then its waypoints one under the other, starting at the
+ * saved position. Positions and list indexes are mapped by [toListIndex] and
+ * [roadbookPositionAt].
  *
  * It follows the position: when it changes from elsewhere (e.g. a remote control key), the list
- * scrolls to it. When the user scrolls, it reports the first visible waypoint each time the list
+ * scrolls to it. When the user scrolls, it reports the first visible item each time the list
  * stops, so the position is saved; reporting the waypoint already at the top changes nothing, so
  * the list does not scroll back.
  *
- * When the user lets go, the list snaps so a waypoint starts exactly at the top: the nearest one
- * after a slow drag, or one in the direction of a fling. A waypoint is never left half hidden, and
- * what the user sees is what is saved, since the position has no offset.
+ * When the user lets go, the list snaps so an item (the header or a waypoint) starts exactly at
+ * the top: the nearest one after a slow drag, or one in the direction of a fling. A waypoint is
+ * never left half hidden, and what the user sees is what is saved, since the position has no
+ * offset.
  *
  * Below the last waypoint there is empty space, the height of the list minus one row, so every
  * waypoint can be scrolled to the top, the last ones included. Otherwise the list would stop
@@ -195,11 +202,11 @@ private fun RoadbookUiState.shownStyle(): RoadbookStyle = when (roadbook) {
 private fun RoadbookList(
     content: RoadbookContentState.Content,
     onSetPartial: (Distance) -> Unit,
-    onScrollStopped: (Int) -> Unit,
+    onScrollStopped: (RoadbookPosition) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState(
-        initialFirstVisibleItemIndex = content.position.value - 1,
+        initialFirstVisibleItemIndex = content.position.toListIndex(),
     )
     val currentOnScrollStopped by rememberUpdatedState(onScrollStopped)
 
@@ -207,10 +214,12 @@ private fun RoadbookList(
         snapshotFlow { listState.isScrollInProgress }
             .distinctUntilChanged()
             .filter { scrolling -> !scrolling }
-            .collect { currentOnScrollStopped(listState.firstVisibleItemIndex) }
+            .collect {
+                currentOnScrollStopped(roadbookPositionAt(listState.firstVisibleItemIndex))
+            }
     }
     LaunchedEffect(listState, content.position) {
-        val target = content.position.value - 1
+        val target = content.position.toListIndex()
         if (listState.firstVisibleItemIndex != target) {
             listState.animateScrollToItem(target)
         }
@@ -224,6 +233,7 @@ private fun RoadbookList(
             contentPadding = PaddingValues(bottom = (maxHeight - rowHeight).coerceAtLeast(0.dp)),
             modifier = Modifier.fillMaxSize(),
         ) {
+            item(key = HEADER_KEY) { RoadbookHeader() }
             items(items = content.roadbook.waypoints, key = { it.number.value }) { waypoint ->
                 WaypointItem(
                     waypoint = waypoint,
@@ -234,6 +244,19 @@ private fun RoadbookList(
         }
     }
 }
+
+/** The key of the header in the list. Waypoints are keyed by their numbers, from 1. */
+private const val HEADER_KEY: Int = 0
+
+// The list shows the header as its first item, then the waypoints in order, so the index of an
+// item is the value of its position: 0 for the header, n for waypoint n. These two functions are
+// the only place that relies on it.
+
+/** The index in the list of the item at this position. */
+private fun RoadbookPosition.toListIndex(): Int = value
+
+/** The position of the item at [listIndex] in the list. */
+private fun roadbookPositionAt(listIndex: Int): RoadbookPosition = RoadbookPosition(listIndex)
 
 /** A message saying why there is no roadbook to show. The floating button imports one. */
 @Composable

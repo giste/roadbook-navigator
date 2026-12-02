@@ -33,9 +33,9 @@ import dev.giste.roadbook.domain.roadbook.ParseRoadbookResult
 import dev.giste.roadbook.domain.roadbook.ReadRoadbookSourceResult
 import dev.giste.roadbook.domain.roadbook.Roadbook
 import dev.giste.roadbook.domain.roadbook.RoadbookEvents
+import dev.giste.roadbook.domain.roadbook.RoadbookPosition
 import dev.giste.roadbook.domain.roadbook.RoadbookSource
 import dev.giste.roadbook.domain.roadbook.SavedRoadbook
-import dev.giste.roadbook.domain.roadbook.WaypointNumber
 import dev.giste.roadbook.domain.roadbook.testWaypoint
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
@@ -60,7 +60,7 @@ class DefaultRoadbookControllerTest {
     private val logger = FakeLogger()
     private val parser = FakeRoadbookParser(ParseRoadbookResult.Success(threeWaypoints))
     private val roadbookRepository = FakeRoadbookRepository()
-    private val positionRepository = FakeRoadbookPositionRepository(WaypointNumber(2))
+    private val positionRepository = FakeRoadbookPositionRepository(RoadbookPosition(2))
 
     /** The URIs sources were created for, in call order. */
     private val requestedUris = mutableListOf<Uri>()
@@ -84,12 +84,12 @@ class DefaultRoadbookControllerTest {
     )
 
     @Test
-    fun importRoadbook_validFile_succeedsAndSavesRoadbookFromFirstWaypoint() = runTest {
+    fun importRoadbook_validFile_succeedsAndSavesRoadbookFromHeader() = runTest {
         val result = controller.importRoadbook(uri)
 
         assertEquals(ImportRoadbookResult.Success, result)
         assertEquals(SavedRoadbook.Available(threeWaypoints), roadbookRepository.roadbook.value)
-        assertEquals(WaypointNumber.FIRST, positionRepository.position.value)
+        assertEquals(RoadbookPosition.HEADER, positionRepository.position.value)
     }
 
     @Test
@@ -127,9 +127,9 @@ class DefaultRoadbookControllerTest {
     }
 
     @Test
-    fun importRoadbook_collectorMovesOnLoaded_movesFromFirstWaypoint() = runTest {
+    fun importRoadbook_collectorMovesOnLoaded_movesFromHeader() = runTest {
         // Loaded is emitted once the position is reset, so a move in response starts from the
-        // first waypoint of the new roadbook, not from the previous position (2).
+        // header of the new roadbook, not from the previous position (2).
         roadbookRepository.roadbook.value = SavedRoadbook.Available(threeWaypoints)
         val collector = launch {
             controller.events.collect { event ->
@@ -141,7 +141,7 @@ class DefaultRoadbookControllerTest {
         controller.importRoadbook(uri)
         testScheduler.runCurrent()
 
-        assertEquals(WaypointNumber(2), positionRepository.position.value)
+        assertEquals(RoadbookPosition(1), positionRepository.position.value)
         collector.cancel()
     }
 
@@ -151,7 +151,7 @@ class DefaultRoadbookControllerTest {
 
         controller.moveToNextWaypoint()
 
-        assertEquals(WaypointNumber(3), positionRepository.position.value)
+        assertEquals(RoadbookPosition(3), positionRepository.position.value)
     }
 
     @Test
@@ -160,13 +160,13 @@ class DefaultRoadbookControllerTest {
 
         controller.moveToPreviousWaypoint()
 
-        assertEquals(WaypointNumber.FIRST, positionRepository.position.value)
+        assertEquals(RoadbookPosition(1), positionRepository.position.value)
     }
 
     @Test
     fun moveToNextWaypoint_withoutRoadbook_keepsPosition() = runTest {
         controller.moveToNextWaypoint()
 
-        assertEquals(WaypointNumber(2), positionRepository.position.value)
+        assertEquals(RoadbookPosition(2), positionRepository.position.value)
     }
 }

@@ -22,7 +22,7 @@ import dev.giste.roadbook.RoadbookSettings
 import dev.giste.roadbook.RoadbookStyle
 import dev.giste.roadbook.ShortDistanceThreshold
 import dev.giste.roadbook.domain.roadbook.Roadbook
-import dev.giste.roadbook.domain.roadbook.WaypointNumber
+import dev.giste.roadbook.domain.roadbook.RoadbookPosition
 
 /**
  * Everything the roadbook viewer shows. It holds typed data only: the viewer turns it into text.
@@ -53,13 +53,13 @@ internal sealed interface RoadbookContentState {
      * A roadbook to navigate.
      *
      * @property roadbook the roadbook.
-     * @property position the waypoint shown at the top, always one of the roadbook's.
+     * @property position the header or the waypoint shown at the top, always within the roadbook.
      * @property shortDistanceThreshold below which distance from the previous waypoint a waypoint
      * is highlighted.
      */
     data class Content(
         val roadbook: Roadbook,
-        val position: WaypointNumber,
+        val position: RoadbookPosition,
         val shortDistanceThreshold: ShortDistanceThreshold,
     ) : RoadbookContentState
 }

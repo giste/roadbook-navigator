@@ -25,16 +25,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
  * @param initial the position it starts with.
  */
 internal class FakeRoadbookPositionRepository(
-    initial: WaypointNumber = WaypointNumber.FIRST,
+    initial: RoadbookPosition = RoadbookPosition.HEADER,
 ) : RoadbookPositionRepository {
 
     /** The current position. Tests read it to check what was saved. */
-    override val position: MutableStateFlow<WaypointNumber> = MutableStateFlow(initial)
+    override val position: MutableStateFlow<RoadbookPosition> = MutableStateFlow(initial)
 
     /** The positions passed to [save], in call order. */
-    val saved: MutableList<WaypointNumber> = mutableListOf()
+    val saved: MutableList<RoadbookPosition> = mutableListOf()
 
-    override suspend fun save(position: WaypointNumber) {
+    override suspend fun save(position: RoadbookPosition) {
         saved += position
         this.position.value = position
     }

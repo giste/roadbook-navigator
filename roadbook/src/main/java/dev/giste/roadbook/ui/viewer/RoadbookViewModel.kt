@@ -29,10 +29,10 @@ import dev.giste.roadbook.RoadbookEvent
 import dev.giste.roadbook.RoadbookSettings
 import dev.giste.roadbook.RoadbookSettingsSource
 import dev.giste.roadbook.domain.roadbook.RoadbookEvents
+import dev.giste.roadbook.domain.roadbook.RoadbookPosition
 import dev.giste.roadbook.domain.roadbook.RoadbookPositionRepository
 import dev.giste.roadbook.domain.roadbook.RoadbookRepository
 import dev.giste.roadbook.domain.roadbook.SavedRoadbook
-import dev.giste.roadbook.domain.roadbook.WaypointNumber
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
  * The state and actions of the roadbook viewer.
  *
  * It combines the saved roadbook, its position and the settings into one [RoadbookUiState]. The
- * position shown is always one of the roadbook's waypoints, even if the saved one is not (e.g.
+ * position shown is always within the roadbook, even if the saved one is not (e.g.
  * after importing a shorter roadbook). Imports go through the [RoadbookController], so they emit
  * their events and run one at a time with the app's commands.
  *
@@ -94,7 +94,7 @@ internal class RoadbookViewModel @Inject constructor(
                 SavedRoadbook.Unreadable -> RoadbookContentState.Unreadable
                 is SavedRoadbook.Available -> RoadbookContentState.Content(
                     roadbook = saved.roadbook,
-                    position = saved.roadbook.coerceWaypointNumber(position),
+                    position = saved.roadbook.coercePosition(position),
                     shortDistanceThreshold = settings.shortDistanceThreshold,
                 )
             },
@@ -145,13 +145,13 @@ internal class RoadbookViewModel @Inject constructor(
     /**
      * Saves the position after the user scrolled, so the roadbook is restored there.
      *
-     * Nothing is saved without a roadbook, or when the waypoint at the top did not change.
+     * Nothing is saved without a roadbook, or when what is at the top did not change.
      *
-     * @param firstVisibleIndex the index of the first visible waypoint in the list, from 0.
+     * @param topPosition the header or waypoint at the top of the list once it stopped.
      */
-    fun onScrollStopped(firstVisibleIndex: Int) {
+    fun onScrollStopped(topPosition: RoadbookPosition) {
         val content = uiState.value.roadbook as? RoadbookContentState.Content ?: return
-        val position = content.roadbook.coerceWaypointNumber(WaypointNumber(firstVisibleIndex + 1))
+        val position = content.roadbook.coercePosition(topPosition)
         if (position == content.position) return
         viewModelScope.launch { positionRepository.save(position) }
     }

@@ -60,7 +60,7 @@ import dev.giste.roadbook.ImportRoadbookFailure
 import dev.giste.roadbook.RoadbookStyle
 import dev.giste.roadbook.ShortDistanceThreshold
 import dev.giste.roadbook.domain.roadbook.Roadbook
-import dev.giste.roadbook.domain.roadbook.WaypointNumber
+import dev.giste.roadbook.domain.roadbook.RoadbookPosition
 import dev.giste.roadbook.domain.roadbook.testWaypoint
 import dev.giste.roadbook.ui.theme.FIA_ROADBOOK_COLORS
 import dev.giste.roadbook.ui.waypoint.WaypointTestTags
@@ -86,16 +86,17 @@ class RoadbookViewerContentTest {
         },
     )
 
+    /** The roadbook at [position]: 0 for the header, or the number of the waypoint at the top. */
     private fun content(position: Int = 1) = RoadbookContentState.Content(
         roadbook = roadbook,
-        position = WaypointNumber(position),
+        position = RoadbookPosition(position),
         shortDistanceThreshold = ShortDistanceThreshold.DEFAULT,
     )
 
     private var importClicks = 0
     private var failuresShown = 0
     private val setPartials = mutableListOf<Distance>()
-    private val scrollStops = mutableListOf<Int>()
+    private val scrollStops = mutableListOf<RoadbookPosition>()
 
     /** What the screen shows. Tests change it to update the screen. */
     private var state by mutableStateOf(RoadbookUiState())
@@ -180,6 +181,34 @@ class RoadbookViewerContentTest {
         // The partial of waypoint 3, the first one shown.
         rule.onNodeWithText("2.00").assertIsDisplayed()
         rule.onAllNodesWithText("0.00").assertCountEquals(0)
+    }
+
+    @Test
+    fun content_atHeader_showsHeaderAboveFirstWaypoint() {
+        show(RoadbookUiState(roadbook = content(position = 0)))
+
+        val header = rule.onNodeWithTag(RoadbookViewerTestTags.HEADER).assertIsDisplayed()
+        // Waypoint 1 starts right under the header.
+        val firstWaypointTop = waypointRows().minOf { it.positionInRoot.y }
+        val headerBottom = header.fetchSemanticsNode().boundsInRoot.bottom
+        assertEquals(headerBottom, firstWaypointTop, TOLERANCE_PX)
+    }
+
+    @Test
+    fun content_atHeader_headerIsTwoRowsHigh() {
+        show(RoadbookUiState(roadbook = content(position = 0)))
+
+        val headerHeight = rule.onNodeWithTag(RoadbookViewerTestTags.HEADER)
+            .fetchSemanticsNode().size.height
+        val rowHeight = waypointRows().first().size.height
+        assertEquals(HEADER_HEIGHT_IN_ROWS * rowHeight, headerHeight.toFloat(), TOLERANCE_PX * 2)
+    }
+
+    @Test
+    fun content_atWaypoint_hidesHeader() {
+        show(RoadbookUiState(roadbook = content(position = 1)))
+
+        rule.onNodeWithTag(RoadbookViewerTestTags.HEADER).assertDoesNotExist()
     }
 
     @Test
@@ -440,7 +469,18 @@ class RoadbookViewerContentTest {
 
         // Waypoint 6 is at the top, and the list reports it once it stops.
         rule.onNodeWithText("5.00").assertIsDisplayed()
-        assertEquals(5, scrollStops.last())
+        assertEquals(RoadbookPosition(6), scrollStops.last())
+    }
+
+    @Test
+    fun positionChange_header_scrollsToIt() {
+        show(RoadbookUiState(roadbook = content(position = 3)))
+
+        state = state.copy(roadbook = content(position = 0))
+        rule.waitForIdle()
+
+        rule.onNodeWithTag(RoadbookViewerTestTags.HEADER).assertIsDisplayed()
+        assertEquals(RoadbookPosition.HEADER, scrollStops.last())
     }
 
     @Test
@@ -451,7 +491,7 @@ class RoadbookViewerContentTest {
         rule.waitForIdle()
 
         rule.onNodeWithText("9.00").assertIsDisplayed()
-        assertEquals(9, scrollStops.last())
+        assertEquals(RoadbookPosition(10), scrollStops.last())
     }
 
     @Test
@@ -462,7 +502,7 @@ class RoadbookViewerContentTest {
         rule.onNode(hasScrollAction()).performTouchInput { swipeUp() }
         rule.waitForIdle()
 
-        assertTrue(scrollStops.last() > 0)
+        assertTrue(scrollStops.last() > RoadbookPosition(1))
     }
 
     @Test
@@ -473,7 +513,7 @@ class RoadbookViewerContentTest {
         dragUpAndHold(rowFraction = 0.3f)
 
         assertTopRowAligned()
-        assertEquals(0, scrollStops.last())
+        assertEquals(RoadbookPosition(1), scrollStops.last())
     }
 
     @Test
@@ -484,7 +524,44 @@ class RoadbookViewerContentTest {
         dragUpAndHold(rowFraction = 0.7f)
 
         assertTopRowAligned()
-        assertEquals(1, scrollStops.last())
+        assertEquals(RoadbookPosition(2), scrollStops.last())
+    }
+
+    @Test
+    fun userDrag_lessThanHalfTheHeader_snapsBackToTheHeader() {
+        show(RoadbookUiState(roadbook = content(position = 0)))
+        scrollStops.clear()
+
+        dragUpAndHold(rowFraction = 0.3f, rowHeight = headerHeight())
+
+        assertTopRowAligned()
+        assertEquals(RoadbookPosition.HEADER, scrollStops.last())
+    }
+
+    @Test
+    fun userDrag_moreThanHalfTheHeader_snapsToTheFirstWaypoint() {
+        show(RoadbookUiState(roadbook = content(position = 0)))
+        scrollStops.clear()
+
+        dragUpAndHold(rowFraction = 0.7f, rowHeight = headerHeight())
+
+        assertTopRowAligned()
+        assertEquals(RoadbookPosition(1), scrollStops.last())
+    }
+
+    @Test
+    fun userDragDown_fromFirstWaypoint_snapsToTheHeader() {
+        show(RoadbookUiState(roadbook = content(position = 1)))
+        scrollStops.clear()
+
+        // The header is not composed yet, but it is two rows high.
+        dragUpAndHold(
+            rowFraction = -0.7f,
+            rowHeight = HEADER_HEIGHT_IN_ROWS * waypointRows().first().size.height,
+        )
+
+        assertTopRowAligned()
+        assertEquals(RoadbookPosition.HEADER, scrollStops.last())
     }
 
     @Test
@@ -499,25 +576,41 @@ class RoadbookViewerContentTest {
     }
 
     /**
-     * One node per waypoint shown: its distance section, which takes the whole height of the row. Rows
-     * the list keeps composed but not placed, to reuse them, are left out: their positions are
-     * stale.
+     * One node per waypoint shown: its distance section, which takes the whole height of the row.
+     * Rows the list keeps composed but not placed, to reuse them, are left out: their positions
+     * are stale.
      */
-    private fun rows(): List<SemanticsNode> =
+    private fun waypointRows(): List<SemanticsNode> =
         rule.onAllNodesWithTag(WaypointTestTags.DISTANCES)
             .fetchSemanticsNodes()
             .filter { it.layoutInfo.isPlaced }
 
+    /** One node per item of the list shown: the header, if placed, and the waypoint rows. */
+    private fun rows(): List<SemanticsNode> =
+        rule.onAllNodesWithTag(RoadbookViewerTestTags.HEADER)
+            .fetchSemanticsNodes()
+            .filter { it.layoutInfo.isPlaced } + waypointRows()
+
+    /** The height of the header, in pixels. The header must be composed. */
+    private fun headerHeight(): Float =
+        rule.onNodeWithTag(RoadbookViewerTestTags.HEADER, useUnmergedTree = true)
+            .fetchSemanticsNode().size.height.toFloat()
+
     /**
-     * Drags the list up by [rowFraction] of a row and holds still before lifting the finger, so
-     * the list is released without velocity, as after a slow drag.
+     * Drags the list up by [rowFraction] of [rowHeight] (down when negative) and holds still
+     * before lifting the finger, so the list is released without velocity, as after a slow drag.
+     *
+     * @param rowHeight the height to take a fraction of, by default that of a waypoint row.
      */
-    private fun dragUpAndHold(rowFraction: Float) {
-        val rowHeight = rows().first().size.height
+    private fun dragUpAndHold(
+        rowFraction: Float,
+        rowHeight: Float = waypointRows().first().size.height.toFloat(),
+    ) {
+        val direction = if (rowFraction < 0) -1f else 1f
         rule.onNode(hasScrollAction()).performTouchInput {
             down(center)
             // Small steps, so the whole distance scrolls the list once past the touch slop.
-            moveBy(Offset(0f, -viewConfiguration.touchSlop))
+            moveBy(Offset(0f, -viewConfiguration.touchSlop * direction))
             repeat(DRAG_STEPS) { moveBy(Offset(0f, -rowHeight * rowFraction / DRAG_STEPS)) }
             advanceEventTime(HOLD_MILLIS)
             up()
@@ -525,7 +618,10 @@ class RoadbookViewerContentTest {
         rule.waitForIdle()
     }
 
-    /** Checks that a waypoint starts exactly at the top of the list, and none is cut by it. */
+    /**
+     * Checks that an item (the header or a waypoint) starts exactly at the top of the list, and
+     * none is cut by it.
+     */
     private fun assertTopRowAligned() {
         val listTop = rule.onNode(hasScrollAction()).fetchSemanticsNode().positionInRoot.y
         // Unclipped positions: a row half scrolled out of the list starts above it.

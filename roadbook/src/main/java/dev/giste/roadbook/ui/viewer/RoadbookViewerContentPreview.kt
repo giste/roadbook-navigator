@@ -32,6 +32,7 @@ import dev.giste.roadbook.domain.drawing.RoadType
 import dev.giste.roadbook.domain.drawing.Track
 import dev.giste.roadbook.domain.roadbook.DangerLevel
 import dev.giste.roadbook.domain.roadbook.Roadbook
+import dev.giste.roadbook.domain.roadbook.RoadbookPosition
 import dev.giste.roadbook.domain.roadbook.Waypoint
 import dev.giste.roadbook.domain.roadbook.WaypointNumber
 
@@ -73,7 +74,7 @@ private val SAMPLE_ROADBOOK: Roadbook = Roadbook(
 /** The sample roadbook, from its second waypoint. */
 private val SAMPLE_CONTENT = RoadbookContentState.Content(
     roadbook = SAMPLE_ROADBOOK,
-    position = WaypointNumber(2),
+    position = RoadbookPosition(2),
     shortDistanceThreshold = ShortDistanceThreshold.DEFAULT,
 )
 

@@ -23,7 +23,7 @@ import androidx.datastore.preferences.core.preferencesOf
 import app.cash.turbine.test
 import dev.giste.roadbook.FakeLogger
 import dev.giste.roadbook.data.persistence.DataStoreRoadbookPositionRepository.Companion.POSITION_KEY
-import dev.giste.roadbook.domain.roadbook.WaypointNumber
+import dev.giste.roadbook.domain.roadbook.RoadbookPosition
 import java.io.IOException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -41,42 +41,42 @@ class DataStoreRoadbookPositionRepositoryTest {
     private fun stored(number: Int): Preferences = preferencesOf(POSITION_KEY to number)
 
     @Test
-    fun position_nothingStored_emitsFirstWaypoint() = runTest {
+    fun position_nothingStored_emitsHeader() = runTest {
         val repository = repositoryOf(FakeDataStore(emptyPreferences()))
 
-        assertEquals(WaypointNumber.FIRST, repository.position.first())
+        assertEquals(RoadbookPosition.HEADER, repository.position.first())
     }
 
     @Test
     fun position_valueStored_emitsIt() = runTest {
         val repository = repositoryOf(FakeDataStore(stored(12)))
 
-        assertEquals(WaypointNumber(12), repository.position.first())
+        assertEquals(RoadbookPosition(12), repository.position.first())
     }
 
     @Test
-    fun position_zeroStored_emitsFirstWaypointAndWarns() = runTest {
+    fun position_zeroStored_emitsHeaderWithoutWarning() = runTest {
         val repository = repositoryOf(FakeDataStore(stored(0)))
 
-        assertEquals(WaypointNumber.FIRST, repository.position.first())
-        assertEquals(1, logger.warnings.size)
+        assertEquals(RoadbookPosition.HEADER, repository.position.first())
+        assertTrue(logger.warnings.isEmpty())
     }
 
     @Test
-    fun position_negativeStored_emitsFirstWaypointAndWarns() = runTest {
+    fun position_negativeStored_emitsHeaderAndWarns() = runTest {
         val repository = repositoryOf(FakeDataStore(stored(-3)))
 
-        assertEquals(WaypointNumber.FIRST, repository.position.first())
+        assertEquals(RoadbookPosition.HEADER, repository.position.first())
         assertEquals(1, logger.warnings.size)
     }
 
     @Test
-    fun position_readFails_emitsFirstWaypointAndLogsError() = runTest {
+    fun position_readFails_emitsHeaderAndLogsError() = runTest {
         val dataStore = FakeDataStore(stored(12)).apply {
             readFailure = IOException("Simulated read failure")
         }
 
-        assertEquals(WaypointNumber.FIRST, repositoryOf(dataStore).position.first())
+        assertEquals(RoadbookPosition.HEADER, repositoryOf(dataStore).position.first())
         assertTrue(logger.loggedErrors.single() is IOException)
     }
 
@@ -89,7 +89,7 @@ class DataStoreRoadbookPositionRepositoryTest {
         // Later reads come from memory, so a broken disk no longer matters.
         dataStore.readFailure = IOException("Simulated read failure")
 
-        assertEquals(WaypointNumber(12), repository.position.first())
+        assertEquals(RoadbookPosition(12), repository.position.first())
         assertTrue(logger.loggedErrors.isEmpty())
     }
 
@@ -97,9 +97,19 @@ class DataStoreRoadbookPositionRepositoryTest {
     fun save_writesPositionAtOnce() = runTest {
         val dataStore = FakeDataStore(stored(12))
 
-        repositoryOf(dataStore).save(WaypointNumber(13))
+        repositoryOf(dataStore).save(RoadbookPosition(13))
 
         assertEquals(stored(13), dataStore.stored.value)
+    }
+
+    @Test
+    fun save_header_writesZero() = runTest {
+        // The header is stored as 0, not by removing the key.
+        val dataStore = FakeDataStore(stored(12))
+
+        repositoryOf(dataStore).save(RoadbookPosition.HEADER)
+
+        assertEquals(stored(0), dataStore.stored.value)
     }
 
     @Test
@@ -107,11 +117,11 @@ class DataStoreRoadbookPositionRepositoryTest {
         val repository = repositoryOf(FakeDataStore(stored(12)))
 
         repository.position.test {
-            assertEquals(WaypointNumber(12), awaitItem())
+            assertEquals(RoadbookPosition(12), awaitItem())
 
-            repository.save(WaypointNumber(13))
+            repository.save(RoadbookPosition(13))
 
-            assertEquals(WaypointNumber(13), awaitItem())
+            assertEquals(RoadbookPosition(13), awaitItem())
         }
     }
 
@@ -120,10 +130,10 @@ class DataStoreRoadbookPositionRepositoryTest {
         val dataStore = FakeDataStore(stored(12)).apply { failWrites = true }
         val repository = repositoryOf(dataStore)
 
-        repository.save(WaypointNumber(5))
+        repository.save(RoadbookPosition(5))
 
         // The write failed, so the disk still holds 12, but the newer position wins.
-        assertEquals(WaypointNumber(5), repository.position.first())
+        assertEquals(RoadbookPosition(5), repository.position.first())
     }
 
     @Test
@@ -133,9 +143,9 @@ class DataStoreRoadbookPositionRepositoryTest {
         repository.position.first()
         dataStore.failWrites = true
 
-        repository.save(WaypointNumber(13))
+        repository.save(RoadbookPosition(13))
 
-        assertEquals(WaypointNumber(13), repository.position.first())
+        assertEquals(RoadbookPosition(13), repository.position.first())
         assertEquals(stored(12), dataStore.stored.value)
         assertTrue(logger.loggedErrors.single() is IOException)
     }
@@ -144,10 +154,10 @@ class DataStoreRoadbookPositionRepositoryTest {
     fun save_afterFailedWrite_writesAgain() = runTest {
         val dataStore = FakeDataStore(stored(12)).apply { failWrites = true }
         val repository = repositoryOf(dataStore)
-        repository.save(WaypointNumber(13))
+        repository.save(RoadbookPosition(13))
 
         dataStore.failWrites = false
-        repository.save(WaypointNumber(14))
+        repository.save(RoadbookPosition(14))
 
         assertEquals(stored(14), dataStore.stored.value)
     }

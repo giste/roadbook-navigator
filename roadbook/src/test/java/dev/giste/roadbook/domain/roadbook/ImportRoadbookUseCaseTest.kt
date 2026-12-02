@@ -33,7 +33,7 @@ class ImportRoadbookUseCaseTest {
 
     private val parser = FakeRoadbookParser(ParseRoadbookResult.Success(roadbook))
     private val repository = FakeRoadbookRepository(SavedRoadbook.Available(previous))
-    private val positionRepository = FakeRoadbookPositionRepository(WaypointNumber(7))
+    private val positionRepository = FakeRoadbookPositionRepository(RoadbookPosition(7))
     private val logger = FakeLogger()
     private val importRoadbook =
         ImportRoadbookUseCase(parser, repository, positionRepository, logger)
@@ -50,10 +50,10 @@ class ImportRoadbookUseCaseTest {
     }
 
     @Test
-    fun invoke_validFile_movesPositionToFirstWaypoint() = runTest {
+    fun invoke_validFile_movesPositionToHeader() = runTest {
         importRoadbook(readableSource)
 
-        assertEquals(listOf(WaypointNumber.FIRST), positionRepository.saved)
+        assertEquals(listOf(RoadbookPosition.HEADER), positionRepository.saved)
     }
 
     @Test

@@ -42,7 +42,7 @@ import kotlinx.coroutines.sync.withLock
  * Commands run one at a time. An import and a move both read and write the roadbook and its
  * position, so running them together could move the new roadbook from the position of the old
  * one. Events are emitted after the command has finished, so collectors see its result (e.g. the
- * position of a loaded roadbook is already the first waypoint). They are emitted after releasing
+ * position of a loaded roadbook is already its header). They are emitted after releasing
  * the lock too: emitting waits for every collector to take the event, and a collector still busy
  * with an earlier event may be waiting to give a command.
  *

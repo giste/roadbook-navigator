@@ -34,8 +34,8 @@ import dev.giste.roadbook.domain.roadbook.FakeRoadbookPositionRepository
 import dev.giste.roadbook.domain.roadbook.FakeRoadbookRepository
 import dev.giste.roadbook.domain.roadbook.Roadbook
 import dev.giste.roadbook.domain.roadbook.RoadbookEvents
+import dev.giste.roadbook.domain.roadbook.RoadbookPosition
 import dev.giste.roadbook.domain.roadbook.SavedRoadbook
-import dev.giste.roadbook.domain.roadbook.WaypointNumber
 import dev.giste.roadbook.domain.roadbook.testWaypoint
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -70,7 +70,7 @@ class RoadbookViewModelTest {
 
     private val roadbookRepository =
         FakeRoadbookRepository(SavedRoadbook.Available(threeWaypoints))
-    private val positionRepository = FakeRoadbookPositionRepository(WaypointNumber(2))
+    private val positionRepository = FakeRoadbookPositionRepository(RoadbookPosition(2))
     private val settings = MutableStateFlow(RoadbookSettings())
     private val controller = FakeRoadbookController()
     private val roadbookEvents = RoadbookEvents()
@@ -128,7 +128,7 @@ class RoadbookViewModelTest {
         assertEquals(
             RoadbookContentState.Content(
                 roadbook = threeWaypoints,
-                position = WaypointNumber(2),
+                position = RoadbookPosition(2),
                 shortDistanceThreshold = ShortDistanceThreshold.DEFAULT,
             ),
             viewModel.uiState.value.roadbook,
@@ -136,13 +136,23 @@ class RoadbookViewModelTest {
     }
 
     @Test
-    fun uiState_positionPastLastWaypoint_showsLastWaypoint() = runTest {
-        positionRepository.position.value = WaypointNumber(50)
+    fun uiState_headerSaved_isContentAtHeader() = runTest {
+        positionRepository.position.value = RoadbookPosition.HEADER
 
         val viewModel = collectedViewModel()
 
         val content = viewModel.uiState.value.roadbook as RoadbookContentState.Content
-        assertEquals(WaypointNumber(3), content.position)
+        assertEquals(RoadbookPosition.HEADER, content.position)
+    }
+
+    @Test
+    fun uiState_positionPastLastWaypoint_showsLastWaypoint() = runTest {
+        positionRepository.position.value = RoadbookPosition(50)
+
+        val viewModel = collectedViewModel()
+
+        val content = viewModel.uiState.value.roadbook as RoadbookContentState.Content
+        assertEquals(RoadbookPosition(3), content.position)
     }
 
     @Test
@@ -258,17 +268,27 @@ class RoadbookViewModelTest {
     fun onScrollStopped_newWaypointAtTop_savesIt() = runTest {
         val viewModel = collectedViewModel()
 
-        viewModel.onScrollStopped(firstVisibleIndex = 2)
+        viewModel.onScrollStopped(RoadbookPosition(3))
         advanceUntilIdle()
 
-        assertEquals(listOf(WaypointNumber(3)), positionRepository.saved)
+        assertEquals(listOf(RoadbookPosition(3)), positionRepository.saved)
+    }
+
+    @Test
+    fun onScrollStopped_headerAtTop_savesHeader() = runTest {
+        val viewModel = collectedViewModel()
+
+        viewModel.onScrollStopped(RoadbookPosition.HEADER)
+        advanceUntilIdle()
+
+        assertEquals(listOf(RoadbookPosition.HEADER), positionRepository.saved)
     }
 
     @Test
     fun onScrollStopped_sameWaypointAtTop_savesNothing() = runTest {
         val viewModel = collectedViewModel()
 
-        viewModel.onScrollStopped(firstVisibleIndex = 1)
+        viewModel.onScrollStopped(RoadbookPosition(2))
         advanceUntilIdle()
 
         assertTrue(positionRepository.saved.isEmpty())
@@ -278,10 +298,10 @@ class RoadbookViewModelTest {
     fun onScrollStopped_pastLastWaypoint_savesLastOne() = runTest {
         val viewModel = collectedViewModel()
 
-        viewModel.onScrollStopped(firstVisibleIndex = 10)
+        viewModel.onScrollStopped(RoadbookPosition(10))
         advanceUntilIdle()
 
-        assertEquals(listOf(WaypointNumber(3)), positionRepository.saved)
+        assertEquals(listOf(RoadbookPosition(3)), positionRepository.saved)
     }
 
     @Test
@@ -289,7 +309,7 @@ class RoadbookViewModelTest {
         roadbookRepository.roadbook.value = SavedRoadbook.None
         val viewModel = collectedViewModel()
 
-        viewModel.onScrollStopped(firstVisibleIndex = 2)
+        viewModel.onScrollStopped(RoadbookPosition(2))
         advanceUntilIdle()
 
         assertTrue(positionRepository.saved.isEmpty())

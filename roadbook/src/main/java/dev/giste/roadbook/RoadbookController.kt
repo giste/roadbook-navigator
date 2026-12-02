@@ -46,7 +46,8 @@ public interface RoadbookController {
      * Imports the roadbook file at [uri], which replaces the current roadbook when it succeeds.
      *
      * The file is read, parsed and saved, so the roadbook survives process death and restarts.
-     * When it succeeds, the roadbook is shown from its first waypoint, and [RoadbookEvent.Loaded]
+     * When it succeeds, the roadbook is shown from its start, the header with its
+     * information above the first waypoint, and [RoadbookEvent.Loaded]
      * is emitted. When it fails, nothing changes.
      *
      * The supported format is Rally Navigator's `.rn2`.
@@ -59,7 +60,8 @@ public interface RoadbookController {
     public suspend fun importRoadbook(uri: Uri): ImportRoadbookResult
 
     /**
-     * Moves the roadbook forward by one waypoint, so the next waypoint is shown at the top.
+     * Moves the roadbook forward by one waypoint, so the next waypoint is shown at the top. From
+     * the header, at the start of the roadbook, it moves to the first waypoint.
      *
      * Nothing changes when the last waypoint is already at the top, or when no roadbook is loaded.
      * The new position is persisted, so it survives process death and restarts.
@@ -67,10 +69,10 @@ public interface RoadbookController {
     public suspend fun moveToNextWaypoint()
 
     /**
-     * Moves the roadbook back by one waypoint, so the previous waypoint is shown at the top.
+     * Moves the roadbook back by one waypoint, so the previous waypoint is shown at the top. From
+     * the first waypoint, it moves to the header, at the start of the roadbook.
      *
-     * Nothing changes when the first waypoint is already at the top, or when no roadbook is
-     * loaded. The new position is persisted, so it survives process death and restarts.
+     * Nothing changes when the header is already at the top, or when no roadbook is loaded. The new position is persisted, so it survives process death and restarts.
      */
     public suspend fun moveToPreviousWaypoint()
 }

@@ -20,14 +20,14 @@ package dev.giste.roadbook.domain.roadbook
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Keeps the position of the roadbook, the [WaypointNumber] of the waypoint shown at the top, and
- * persists it, so the rider finds the roadbook where they left it after process death or a
- * restart.
+ * Keeps the position of the roadbook, the [RoadbookPosition] the rider is at (the header or a
+ * waypoint), and persists it, so the rider finds the roadbook where they left it after process
+ * death or a restart.
  *
- * Only the waypoint is kept, not how far the screen is scrolled within it: that depends on the
- * screen, and is transient UI state.
+ * Only the header or waypoint is kept, not how far the screen is scrolled within it: that
+ * depends on the screen, and is transient UI state.
  *
- * It does not know the roadbook, so it does not check that the number is one of its waypoints:
+ * It does not know the roadbook, so it does not check that the position is within it:
  * the code that uses it keeps the position within the roadbook (e.g. after importing a shorter
  * one). Implementations never throw: storage failures are logged.
  */
@@ -35,18 +35,18 @@ internal interface RoadbookPositionRepository {
 
     /**
      * The saved position, once it has been read from storage, followed by every change.
-     * [WaypointNumber.FIRST] when nothing has been saved, or what was saved cannot be read.
+     * [RoadbookPosition.HEADER] when nothing has been saved, or what was saved cannot be read.
      *
      * It never throws and never completes.
      */
-    val position: Flow<WaypointNumber>
+    val position: Flow<RoadbookPosition>
 
     /**
      * Saves [position] as the current one. [position][RoadbookPositionRepository.position] emits
      * it at once, even if writing it to storage fails, in which case it is only kept until the
      * process ends.
      *
-     * @param position the number of the waypoint shown at the top.
+     * @param position the header or the waypoint the rider is at.
      */
-    suspend fun save(position: WaypointNumber)
+    suspend fun save(position: RoadbookPosition)
 }
