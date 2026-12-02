@@ -31,8 +31,12 @@ import dev.giste.roadbook.ui.viewer.RoadbookViewerContent
 private val ROADBOOK_MIME_TYPES = arrayOf("*/*")
 
 /**
- * The roadbook viewer: the current roadbook as a list of waypoints, kept at the saved position,
- * with everything needed to import one.
+ * The roadbook viewer: the current roadbook as its header followed by its waypoints, kept at the
+ * saved position, with everything needed to import one.
+ *
+ * The header, above the first waypoint, shows the roadbook's information (its name, description,
+ * start and end, how many waypoints it has and its length) next to [headerLogo]. A new roadbook
+ * opens at its header.
  *
  * It gets its state from Hilt, so the app only places it: as a whole screen, or as part of one
  * (e.g. next to an odometer). The
@@ -50,9 +54,16 @@ private val ROADBOOK_MIME_TYPES = arrayOf("*/*")
  * @param showImportButton whether to show the floating import button, with or without a
  * roadbook. Hide it while riding, so nothing covers the roadbook or can be pressed by accident.
  * @param modifier the modifier applied to the viewer.
+ * @param headerLogo the app's logo, shown in the roadbook's header next to its name, in a square
+ * as high as the name's line. Give it any composable that fills that square (e.g. an `Image`).
+ * `null`, the default, shows no logo.
  */
 @Composable
-public fun RoadbookViewer(showImportButton: Boolean, modifier: Modifier = Modifier) {
+public fun RoadbookViewer(
+    showImportButton: Boolean,
+    modifier: Modifier = Modifier,
+    headerLogo: (@Composable () -> Unit)? = null,
+) {
     val viewModel: RoadbookViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val filePicker = rememberLauncherForActivityResult(
@@ -70,5 +81,6 @@ public fun RoadbookViewer(showImportButton: Boolean, modifier: Modifier = Modifi
         onSetPartial = viewModel::onSetPartial,
         onScrollStopped = viewModel::onScrollStopped,
         modifier = modifier,
+        headerLogo = headerLogo,
     )
 }

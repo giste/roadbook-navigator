@@ -73,6 +73,7 @@ import dev.giste.roadbook.RoadbookViewer
 import dev.giste.roadbooknavigator.R
 import dev.giste.roadbooknavigator.settings.DashboardSettings
 import dev.giste.roadbooknavigator.settings.ScreenShare
+import dev.giste.roadbooknavigator.ui.AppLogo
 import dev.giste.roadbooknavigator.ui.InterceptKeyEvents
 import dev.giste.roadbooknavigator.ui.RiderTypography
 
@@ -153,7 +154,11 @@ internal fun Dashboard(onOpenSettings: () -> Unit, onManageMaps: () -> Unit, mod
         // Keeps the window focused, so no D-pad key is spent leaving touch mode.
         modifier = modifier.focusRequester(focusRequester).focusable(),
         roadbook = { showImportButton, roadbookModifier ->
-            RoadbookViewer(showImportButton = showImportButton, modifier = roadbookModifier)
+            RoadbookViewer(
+                showImportButton = showImportButton,
+                modifier = roadbookModifier,
+                headerLogo = { AppLogo(modifier = Modifier.fillMaxSize()) },
+            )
         },
         map = { showManageButton, mapModifier ->
             MapViewer(modifier = mapModifier, showManageButton = showManageButton, onManageMaps = onManageMaps)

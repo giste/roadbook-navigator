@@ -11,4 +11,16 @@
     <string name="roadbook_import_failed_malformed">El archivo no es un roadbook válido.</string>
     <string name="roadbook_import_failed_no_waypoints">El roadbook no tiene viñetas.</string>
     <string name="roadbook_import_failed_not_saved">No se puede guardar el roadbook en este dispositivo.</string>
+
+    <!-- Header -->
+    <string name="roadbook_header_untitled">Roadbook sin título</string>
+    <string name="roadbook_header_route">%1$s → %2$s</string>
+    <string name="roadbook_header_route_from">Desde %1$s</string>
+    <string name="roadbook_header_route_to">Hasta %1$s</string>
+    <plurals name="roadbook_header_waypoints">
+        <item quantity="one">%1$d viñeta</item>
+        <item quantity="many">%1$d viñetas</item>
+        <item quantity="other">%1$d viñetas</item>
+    </plurals>
+    <string name="roadbook_header_total_distance">%1$s km</string>
 </resources>

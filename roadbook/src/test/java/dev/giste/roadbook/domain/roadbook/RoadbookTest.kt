@@ -216,4 +216,46 @@ class RoadbookTest {
 
         assertEquals(RoadbookPosition(1), roadbook.positionAfter(RoadbookPosition(1)))
     }
+
+    @Test
+    fun totalDistance_singleWaypoint_isZero() {
+        val roadbook = Roadbook(waypoints = listOf(testWaypoint(1)))
+
+        assertEquals(Distance.ZERO, roadbook.totalDistance)
+    }
+
+    @Test
+    fun totalDistance_isSumOfDistancesFromPrevious() {
+        val roadbook = Roadbook(
+            waypoints = listOf(
+                testWaypoint(1),
+                testWaypoint(2, distanceFromPrevious = Distance.meters(1_250.0)),
+                testWaypoint(3, distanceFromPrevious = Distance.meters(300.5)),
+            ),
+        )
+
+        assertEquals(Distance.meters(1_550.5), roadbook.totalDistance)
+    }
+
+    @Test
+    fun totalDistance_partialReset_stillCountsFromFirstWaypoint() {
+        val roadbook = Roadbook(
+            waypoints = listOf(
+                testWaypoint(1),
+                testWaypoint(
+                    number = 2,
+                    distanceFromPrevious = Distance.meters(1_000.0),
+                    resetsPartial = true,
+                ),
+                // Its partial counts from waypoint 2, but the total does not.
+                testWaypoint(
+                    number = 3,
+                    partial = Distance.meters(500.0),
+                    distanceFromPrevious = Distance.meters(500.0),
+                ),
+            ),
+        )
+
+        assertEquals(Distance.meters(1_500.0), roadbook.totalDistance)
+    }
 }

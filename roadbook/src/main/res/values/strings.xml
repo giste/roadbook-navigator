@@ -16,4 +16,20 @@
     <string name="roadbook_import_failed_no_waypoints">The roadbook has no waypoints.</string>
     <!-- Screen: shown when the roadbook can't be saved on the device, e.g. because it is full. -->
     <string name="roadbook_import_failed_not_saved">The roadbook can\'t be saved on this device.</string>
+
+    <!-- Header: the name of a roadbook whose file gives none. -->
+    <string name="roadbook_header_untitled">Untitled roadbook</string>
+    <!-- Header: where the route starts and ends. %1$s is the start location, %2$s the end location. -->
+    <string name="roadbook_header_route">%1$s → %2$s</string>
+    <!-- Header: where the route starts, when the file gives no end location. %1$s is the start location. -->
+    <string name="roadbook_header_route_from">From %1$s</string>
+    <!-- Header: where the route ends, when the file gives no start location. %1$s is the end location. -->
+    <string name="roadbook_header_route_to">To %1$s</string>
+    <!-- Header: how many waypoints the roadbook has. -->
+    <plurals name="roadbook_header_waypoints">
+        <item quantity="one">%1$d waypoint</item>
+        <item quantity="other">%1$d waypoints</item>
+    </plurals>
+    <!-- Header: the length of the roadbook. %1$s is the distance in kilometers, e.g. 123.45. -->
+    <string name="roadbook_header_total_distance">%1$s km</string>
 </resources>
