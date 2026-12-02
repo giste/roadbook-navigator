@@ -28,7 +28,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import dev.giste.core.permission.PermissionGate
 import dev.giste.core.ui.theme.GisteTheme
@@ -43,6 +46,9 @@ import dev.giste.roadbooknavigator.ui.applyFullScreen
 import dev.giste.roadbooknavigator.ui.isDarkTheme
 import dev.giste.roadbooknavigator.ui.toActivityOrientation
 import javax.inject.Inject
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 /**
  * The only activity. A Hilt entry point, so the composables it hosts can get Hilt view models.
@@ -70,16 +76,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        applyOrientation()
         setContent {
-            // Until the stored settings are read, the defaults apply (the system's theme and
-            // rotation, full screen).
+            // Until the stored settings are read, the defaults apply (the system's theme, full
+            // screen). The orientation waits for the stored value instead (see applyOrientation).
             val appSettings by appSettingsSource.settings
                 .collectAsStateWithLifecycle(initialValue = AppSettings())
-            // A new orientation recreates the activity; the screens keep their state, as on any
-            // rotation.
-            LaunchedEffect(appSettings.orientation) {
-                requestedOrientation = appSettings.orientation.toActivityOrientation()
-            }
             LaunchedEffect(appSettings.fullScreen) {
                 window.applyFullScreen(appSettings.fullScreen)
             }
@@ -93,6 +95,27 @@ class MainActivity : ComponentActivity() {
                         AppNavHost(modifier = Modifier.fillMaxSize())
                     }
                 }
+            }
+        }
+    }
+
+    /**
+     * Requests the orientation of the [AppSettings] while the activity is started, following every
+     * change. A new orientation recreates the activity; the screens keep their state, as on any
+     * rotation.
+     *
+     * Unlike the theme and full screen, the orientation never applies the default (the system's)
+     * while the stored settings are read: every recreation would first request it, the device
+     * would rotate back, and the activity would be recreated again, in a loop. So it is requested
+     * only from the settings' first emission, the stored value, and only when it changes.
+     */
+    private fun applyOrientation() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                appSettingsSource.settings
+                    .map { it.orientation }
+                    .distinctUntilChanged()
+                    .collect { requestedOrientation = it.toActivityOrientation() }
             }
         }
     }

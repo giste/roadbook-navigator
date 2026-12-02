@@ -51,6 +51,7 @@ import dev.giste.roadbooknavigator.settings.ThemeMode
 import dev.giste.roadbooknavigator.ui.dashboard.DashboardTestTags
 import dev.giste.roadbooknavigator.ui.requestsSystemBars
 import javax.inject.Inject
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -60,11 +61,16 @@ import org.robolectric.annotation.Config
 
 /**
  * Moving between the dashboard, the settings, the About screen, the map manager and the map
- * downloader in the real app, with the real Hilt graph and location granted.
+ * downloader in the real app, with the real Hilt graph and location granted. The orientations the
+ * activity requests are recorded by [OrientationRecordingShadowActivity].
  */
 @HiltAndroidTest
 @RunWith(RobolectricTestRunner::class)
-@Config(application = HiltTestApplication::class, qualifiers = "en")
+@Config(
+    application = HiltTestApplication::class,
+    qualifiers = "en",
+    shadows = [OrientationRecordingShadowActivity::class],
+)
 class NavigationIntegrationTest {
 
     @get:Rule(order = 0)
@@ -103,6 +109,7 @@ class NavigationIntegrationTest {
     @Before
     fun setUp() {
         hiltRule.inject()
+        OrientationRecordingShadowActivity.clear()
         WorkManagerTestInitHelper.initializeTestWorkManager(
             ApplicationProvider.getApplicationContext(),
             Configuration.Builder().setExecutor(SynchronousExecutor()).build(),
@@ -206,6 +213,33 @@ class NavigationIntegrationTest {
             composeRule.activity.requestedOrientation ==
                 ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
         }
+    }
+
+    @Test
+    fun activityRecreated_withAStoredOrientation_requestsOnlyThatOrientation() {
+        openSettings()
+        composeRule.onNodeWithTag(HORIZONTAL_ORIENTATION_TAG).performClick()
+        awaitStored { it.orientation == ScreenOrientation.HORIZONTAL }
+        composeRule.waitUntil(TIMEOUT_MILLIS) {
+            composeRule.activity.requestedOrientation ==
+                ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
+        }
+        OrientationRecordingShadowActivity.clear()
+
+        // As after a rotation: the new activity must not request the default orientation (the
+        // system's) while the stored one is read, or the device rotates back and recreates it
+        // again.
+        composeRule.activityRule.scenario.recreate()
+        composeRule.waitUntil(TIMEOUT_MILLIS) {
+            composeRule.activity.requestedOrientation ==
+                ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
+        }
+        composeRule.waitForIdle()
+
+        assertEquals(
+            listOf(ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE),
+            OrientationRecordingShadowActivity.requested.toList(),
+        )
     }
 
     @Test
