@@ -28,18 +28,41 @@ class DistanceFormatTest {
 
     @Test
     fun formatKilometers_partialInEnglish_hasTwoDecimalsWithAPoint() {
-        assertEquals("12.35", Distance.meters(12_345.0).formatKilometers(PARTIAL_DECIMALS, PARTIAL_INTEGER_DIGITS, Locale.US))
+        assertEquals("12.34", Distance.meters(12_345.0).formatKilometers(PARTIAL_DECIMALS, PARTIAL_INTEGER_DIGITS, Locale.US))
     }
 
     @Test
     fun formatKilometers_totalInSpanish_hasOneDecimalWithAComma() {
-        assertEquals("234,6", Distance.meters(234_567.0).formatKilometers(TOTAL_DECIMALS, TOTAL_INTEGER_DIGITS, spanish))
+        assertEquals("234,5", Distance.meters(234_567.0).formatKilometers(TOTAL_DECIMALS, TOTAL_INTEGER_DIGITS, spanish))
     }
 
     @Test
-    fun formatKilometers_half_roundsUp() {
-        // 1.255 is not exact in binary floating point: it must still round up.
-        assertEquals("1.26", Distance.meters(1_255.0).formatKilometers(2, 3, Locale.US))
+    fun formatKilometers_hiddenDecimals_areCutOff() {
+        assertEquals("1.25", Distance.meters(1_259.0).formatKilometers(2, 3, Locale.US))
+    }
+
+    @Test
+    fun formatKilometers_sameDistance_totalShowsThePartialsFirstDecimal() {
+        // Rounding would show 9.15 and 9.1.
+        val distance = Distance.meters(9_147.0)
+
+        val partial = distance.formatKilometers(PARTIAL_DECIMALS, PARTIAL_INTEGER_DIGITS, Locale.US)
+        val total = distance.formatKilometers(TOTAL_DECIMALS, TOTAL_INTEGER_DIGITS, Locale.US)
+
+        assertEquals("9.14" to "9.1", partial to total)
+    }
+
+    @Test
+    fun formatKilometers_floatingPointJustBelowAShownValue_showsThatValue() {
+        // 9.15 km computed in binary floating point may be just below 9,150 m.
+        val distance = Distance.meters(9_150.0 - 1e-9)
+
+        assertEquals("9.15", distance.formatKilometers(2, 3, Locale.US))
+    }
+
+    @Test
+    fun formatKilometers_moreThanAMillimeterBelowAShownValue_isCutOff() {
+        assertEquals("9.14", Distance.meters(9_149.998).formatKilometers(2, 3, Locale.US))
     }
 
     @Test
@@ -49,12 +72,12 @@ class DistanceFormatTest {
 
     @Test
     fun formatKilometers_thousandsInEnglish_groupsWithAComma() {
-        assertEquals("1,234.6", Distance.meters(1_234_567.0).formatKilometers(1, 4, Locale.US))
+        assertEquals("1,234.5", Distance.meters(1_234_567.0).formatKilometers(1, 4, Locale.US))
     }
 
     @Test
     fun formatKilometers_thousandsInSpanish_groupsWithAPoint() {
-        assertEquals("1.234,6", Distance.meters(1_234_567.0).formatKilometers(1, 4, spanish))
+        assertEquals("1.234,5", Distance.meters(1_234_567.0).formatKilometers(1, 4, spanish))
     }
 
     @Test
@@ -79,9 +102,9 @@ class DistanceFormatTest {
     }
 
     @Test
-    fun formatKilometers_roundsUpPastTheLargestValue_isCapped() {
-        // 999.996 km rounds to 1000.00, which has one digit too many.
-        assertEquals("999.99", Distance.meters(999_996.0).formatKilometers(2, 3, Locale.US))
+    fun formatKilometers_justBelowTheNextWholeKilometerDigit_staysAtTheLargestValue() {
+        // Rounding would give 1000.00, which has one digit too many.
+        assertEquals("999.99", Distance.meters(999_999.0).formatKilometers(2, 3, Locale.US))
     }
 
     @Test

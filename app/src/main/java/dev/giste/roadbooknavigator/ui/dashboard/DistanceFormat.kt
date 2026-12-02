@@ -35,17 +35,24 @@ internal const val TOTAL_DECIMALS: Int = 1
 /** Whole-kilometer digits of the total: it shows at most 9,999.9 km. */
 internal const val TOTAL_INTEGER_DIGITS: Int = 4
 
+/** Decimals of a meter kept before cutting the shown decimals: millimeters. */
+private const val MILLIMETER_DECIMALS: Int = 3
+
 /**
  * This distance in kilometers with [decimals] decimals and at most [integerDigits] whole digits,
  * in the number format of [locale], with its decimal and thousands separators (e.g. `1,234.5` in
  * English, `1.234,5` in Spanish) and without unit.
  *
- * Halves are rounded up. The meters are converted as a decimal, so a value such as 1,255 m is not
- * first turned into 1.2549999… km by binary floating point.
+ * The decimals that are not shown are cut off, not rounded, as on a rally tripmaster: a digit
+ * changes only once that distance has really been covered. This also keeps the partial and the
+ * total in step: with the same distance, the total always shows the partial's first decimal
+ * (9,147 m is `9.14` and `9.1`), where rounding would show `9.15` and `9.1`.
+ *
+ * Before cutting, the meters are rounded to the millimeter, as a decimal. Binary floating point
+ * may store a distance such as 9,150 m as 9,149.999999… m, and cutting that would show `9.14`.
  *
  * A distance above the largest value that fits is capped to it (e.g. `999.99` for 3 whole digits
- * and 2 decimals), so the text never gets wider than [maxKilometersText]. The cap is applied after
- * rounding, so 999.996 km shows `999.99`, not `1000.00`.
+ * and 2 decimals), so the text never gets wider than [maxKilometersText].
  *
  * @param decimals how many decimals to show.
  * @param integerDigits how many whole-kilometer digits there may be at most.
@@ -53,8 +60,10 @@ internal const val TOTAL_INTEGER_DIGITS: Int = 4
  * @return the formatted distance.
  */
 internal fun Distance.formatKilometers(decimals: Int, integerDigits: Int, locale: Locale): String {
-    val kilometers = BigDecimal.valueOf(inMeters).movePointLeft(3)
-        .setScale(decimals, RoundingMode.HALF_UP)
+    val kilometers = BigDecimal.valueOf(inMeters)
+        .setScale(MILLIMETER_DECIMALS, RoundingMode.HALF_UP)
+        .movePointLeft(3)
+        .setScale(decimals, RoundingMode.DOWN)
     return kilometers.min(maxKilometers(decimals, integerDigits)).format(decimals, locale)
 }
 
@@ -80,6 +89,7 @@ private fun BigDecimal.format(decimals: Int, locale: Locale): String =
     NumberFormat.getNumberInstance(locale).apply {
         minimumFractionDigits = decimals
         maximumFractionDigits = decimals
-        roundingMode = RoundingMode.HALF_UP
+        // The number already has exactly these decimals: this only keeps the format from rounding.
+        roundingMode = RoundingMode.DOWN
         isGroupingUsed = true
     }.format(this)
