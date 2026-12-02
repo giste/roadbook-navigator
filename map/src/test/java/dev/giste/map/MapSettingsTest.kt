@@ -29,4 +29,9 @@ class MapSettingsTest {
         assertEquals(MapZoomLevel.DEFAULT, settings.zoomLevel)
         assertEquals(MapTilt.DEFAULT, settings.tilt)
     }
+
+    @Test
+    fun defaults_themeFollowsTheApp() {
+        assertEquals(MapTheme.APP, MapSettings().theme)
+    }
 }

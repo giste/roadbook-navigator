@@ -26,8 +26,11 @@ package dev.giste.map
  *
  * @property zoomLevel how close the map is shown. Defaults to [MapZoomLevel.DEFAULT].
  * @property tilt how much the map is tilted towards the horizon. Defaults to [MapTilt.DEFAULT].
+ * @property theme the colors the map is drawn with. Defaults to [MapTheme.APP], so it is light or
+ * dark as the app around it. A change redraws the map with the new colors.
  */
 public data class MapSettings(
     public val zoomLevel: MapZoomLevel = MapZoomLevel.DEFAULT,
     public val tilt: MapTilt = MapTilt.DEFAULT,
+    public val theme: MapTheme = MapTheme.APP,
 )

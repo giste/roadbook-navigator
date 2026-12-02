@@ -17,6 +17,7 @@
 
 package dev.giste.roadbooknavigator.settings.ui
 
+import dev.giste.map.MapTheme
 import dev.giste.map.MapTilt
 import dev.giste.map.MapZoomLevel
 import dev.giste.roadbook.RoadbookStyle
@@ -57,6 +58,7 @@ internal sealed interface SettingsUiState {
      * @property canIncreaseShortDistanceThreshold whether the threshold can get longer.
      * @property canRestoreShortDistanceThreshold whether the threshold differs from its default, so
      * it can be restored.
+     * @property mapTheme the map's colors: light, dark or the same as the device.
      * @property mapZoomLevel how close the map is shown.
      * @property canDecreaseMapZoom whether the map can be shown farther.
      * @property canIncreaseMapZoom whether the map can be shown closer.
@@ -89,6 +91,7 @@ internal sealed interface SettingsUiState {
         val canDecreaseShortDistanceThreshold: Boolean,
         val canIncreaseShortDistanceThreshold: Boolean,
         val canRestoreShortDistanceThreshold: Boolean,
+        val mapTheme: MapTheme,
         val mapZoomLevel: MapZoomLevel,
         val canDecreaseMapZoom: Boolean,
         val canIncreaseMapZoom: Boolean,

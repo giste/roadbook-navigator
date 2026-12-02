@@ -63,6 +63,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import dev.giste.core.ui.theme.GisteTheme
 import dev.giste.geo.Distance
+import dev.giste.map.MapTheme
 import dev.giste.map.MapTilt
 import dev.giste.map.MapZoomLevel
 import dev.giste.roadbook.RoadbookStyle
@@ -123,6 +124,14 @@ internal object SettingsTestTags {
     fun themeMode(mode: ThemeMode): String = "settings_theme_mode_${mode.name.lowercase()}"
 
     /**
+     * The choice of one map theme, which shows an icon instead of text.
+     *
+     * @param theme the map theme of the choice.
+     * @return the tag of its button, e.g. `settings_map_theme_dark`.
+     */
+    fun mapTheme(theme: MapTheme): String = "settings_map_theme_${theme.name.lowercase()}"
+
+    /**
      * The choice of one screen orientation, which shows an icon instead of text.
      *
      * @param orientation the screen orientation of the choice.
@@ -159,6 +168,7 @@ internal object SettingsTestTags {
  *   action's dialog is open survives configuration changes.
  * - **Roadbook colors:** the app theme or the FIA palette.
  * - **Highlight close waypoints:** the short-distance threshold, changed in steps with − and +.
+ * - **Map theme:** the same as the app, light or dark, shown as icons (a link, sun and moon).
  * - **Map zoom** and **map tilt:** how close the map is shown and how much it leans, changed in
  *   steps with − and + within the ranges the app offers.
  * - Each stepper has a restore icon at the end of its title, which sets it back to its
@@ -187,6 +197,7 @@ internal object SettingsTestTags {
  * @param onDecreaseShortDistanceThreshold called when the threshold's − is pressed.
  * @param onIncreaseShortDistanceThreshold called when the threshold's + is pressed.
  * @param onRestoreShortDistanceThreshold called when the threshold's restore button is pressed.
+ * @param onMapThemeChange called with the map theme the user picks.
  * @param onDecreaseMapZoom called when the map zoom's − is pressed.
  * @param onIncreaseMapZoom called when the map zoom's + is pressed.
  * @param onRestoreMapZoom called when the map zoom's restore button is pressed.
@@ -217,6 +228,7 @@ internal fun SettingsContent(
     onDecreaseShortDistanceThreshold: () -> Unit,
     onIncreaseShortDistanceThreshold: () -> Unit,
     onRestoreShortDistanceThreshold: () -> Unit,
+    onMapThemeChange: (MapTheme) -> Unit,
     onDecreaseMapZoom: () -> Unit,
     onIncreaseMapZoom: () -> Unit,
     onRestoreMapZoom: () -> Unit,
@@ -288,6 +300,7 @@ internal fun SettingsContent(
                 onDecreaseShortDistanceThreshold = onDecreaseShortDistanceThreshold,
                 onIncreaseShortDistanceThreshold = onIncreaseShortDistanceThreshold,
                 onRestoreShortDistanceThreshold = onRestoreShortDistanceThreshold,
+                onMapThemeChange = onMapThemeChange,
                 onDecreaseMapZoom = onDecreaseMapZoom,
                 onIncreaseMapZoom = onIncreaseMapZoom,
                 onRestoreMapZoom = onRestoreMapZoom,
@@ -322,6 +335,7 @@ internal fun SettingsContent(
  * @param onDecreaseShortDistanceThreshold called when the threshold's − is pressed.
  * @param onIncreaseShortDistanceThreshold called when the threshold's + is pressed.
  * @param onRestoreShortDistanceThreshold called when the threshold's restore button is pressed.
+ * @param onMapThemeChange called with the map theme the user picks.
  * @param onDecreaseMapZoom called when the map zoom's − is pressed.
  * @param onIncreaseMapZoom called when the map zoom's + is pressed.
  * @param onRestoreMapZoom called when the map zoom's restore button is pressed.
@@ -349,6 +363,7 @@ private fun SettingsSections(
     onDecreaseShortDistanceThreshold: () -> Unit,
     onIncreaseShortDistanceThreshold: () -> Unit,
     onRestoreShortDistanceThreshold: () -> Unit,
+    onMapThemeChange: (MapTheme) -> Unit,
     onDecreaseMapZoom: () -> Unit,
     onIncreaseMapZoom: () -> Unit,
     onRestoreMapZoom: () -> Unit,
@@ -473,6 +488,14 @@ private fun SettingsSections(
         )
 
         SectionTitle(stringResource(R.string.settings_section_map))
+        SettingTitle(stringResource(R.string.settings_map_theme_title))
+        IconChoices(
+            options = MapTheme.entries,
+            selected = state.mapTheme,
+            icon = { it.icon() },
+            testTag = SettingsTestTags::mapTheme,
+            onSelect = onMapThemeChange,
+        )
         RestorableSettingTitle(
             text = stringResource(R.string.settings_map_zoom_title),
             canRestore = state.canRestoreMapZoom,
@@ -865,6 +888,16 @@ private fun ThemeMode.icon(): Int = when (this) {
 }
 
 /**
+ * The drawable of this map theme's icon: a link for the app's theme, and the sun and the moon of
+ * the app's own light and dark themes.
+ */
+private fun MapTheme.icon(): Int = when (this) {
+    MapTheme.APP -> R.drawable.settings_ic_link
+    MapTheme.LIGHT -> R.drawable.settings_ic_light_mode
+    MapTheme.DARK -> R.drawable.settings_ic_dark_mode
+}
+
+/**
  * The drawable of this screen orientation's icon: a rotating device, or a device upright or
  * sideways.
  */
@@ -976,6 +1009,7 @@ private val DEFAULTS = SettingsUiState.Loaded(
     canDecreaseShortDistanceThreshold = true,
     canIncreaseShortDistanceThreshold = true,
     canRestoreShortDistanceThreshold = false,
+    mapTheme = MapTheme.APP,
     mapZoomLevel = MapZoomLevel.DEFAULT,
     canDecreaseMapZoom = true,
     canIncreaseMapZoom = true,
@@ -990,7 +1024,7 @@ private val DEFAULTS = SettingsUiState.Loaded(
 /**
  * Preview sample: dark theme, horizontal, not full screen, the widest side column and the tallest
  * distances row, DND2, FIA colors, the shortest
- * threshold, the closest map zoom and a flat map.
+ * threshold, a dark map, the closest map zoom and a flat map.
  */
 private val CHANGED = SettingsUiState.Loaded(
     themeMode = ThemeMode.DARK,
@@ -1011,6 +1045,7 @@ private val CHANGED = SettingsUiState.Loaded(
     canDecreaseShortDistanceThreshold = false,
     canIncreaseShortDistanceThreshold = true,
     canRestoreShortDistanceThreshold = true,
+    mapTheme = MapTheme.DARK,
     mapZoomLevel = MapZoomLevel.of(20),
     canDecreaseMapZoom = true,
     canIncreaseMapZoom = false,
@@ -1056,6 +1091,7 @@ private fun SettingsPreview(state: SettingsUiState) {
             onDecreaseShortDistanceThreshold = {},
             onIncreaseShortDistanceThreshold = {},
             onRestoreShortDistanceThreshold = {},
+            onMapThemeChange = {},
             onDecreaseMapZoom = {},
             onIncreaseMapZoom = {},
             onRestoreMapZoom = {},
