@@ -41,6 +41,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import dev.giste.core.R
 import dev.giste.core.permission.RequiredPermission
 import dev.giste.core.permission.domain.PermissionStatus
+import dev.giste.core.ui.component.ScrollbarDefaults
+import dev.giste.core.ui.component.verticalScrollbar
 import dev.giste.core.ui.theme.GisteTheme
 
 /**
@@ -109,9 +111,11 @@ internal fun PermissionScreen(
 ) {
     val dimensions = GisteTheme.dimensions
     Surface(modifier = modifier.fillMaxSize()) {
+        val scrollState = rememberScrollState()
         Column(
             modifier = Modifier
-                .verticalScroll(rememberScrollState())
+                .verticalScrollbar(scrollState, ScrollbarDefaults.color)
+                .verticalScroll(scrollState)
                 .padding(dimensions.spacingLarge),
             verticalArrangement = Arrangement.spacedBy(
                 space = dimensions.spacingMedium,
