@@ -14,9 +14,10 @@
 
     <!-- Header -->
     <string name="roadbook_header_untitled">Roadbook sin título</string>
-    <string name="roadbook_header_route">%1$s → %2$s</string>
-    <string name="roadbook_header_route_from">Desde %1$s</string>
-    <string name="roadbook_header_route_to">Hasta %1$s</string>
+    <string name="roadbook_header_latitude_north">%1$d°%2$s\'N</string>
+    <string name="roadbook_header_latitude_south">%1$d°%2$s\'S</string>
+    <string name="roadbook_header_longitude_east">%1$d°%2$s\'E</string>
+    <string name="roadbook_header_longitude_west">%1$d°%2$s\'O</string>
     <plurals name="roadbook_header_waypoints">
         <item quantity="one">%1$d viñeta</item>
         <item quantity="many">%1$d viñetas</item>

@@ -72,6 +72,9 @@ internal object RoadbookViewerTestTags {
 
     /** The header of the roadbook, above its first waypoint. */
     const val HEADER: String = "roadbook_viewer_header"
+
+    /** The arrow in the header from the start of the route to its end: it is only an icon. */
+    const val ROUTE_ARROW: String = "roadbook_viewer_route_arrow"
 }
 
 /**
