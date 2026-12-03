@@ -73,7 +73,7 @@ import dev.giste.roadbook.RoadbookViewer
 import dev.giste.roadbooknavigator.R
 import dev.giste.roadbooknavigator.settings.DashboardSettings
 import dev.giste.roadbooknavigator.settings.ScreenShare
-import dev.giste.roadbooknavigator.ui.AppLogo
+import dev.giste.roadbooknavigator.ui.AppWordmark
 import dev.giste.roadbooknavigator.ui.InterceptKeyEvents
 import dev.giste.roadbooknavigator.ui.RiderTypography
 
@@ -157,7 +157,7 @@ internal fun Dashboard(onOpenSettings: () -> Unit, onManageMaps: () -> Unit, mod
             RoadbookViewer(
                 showImportButton = showImportButton,
                 modifier = roadbookModifier,
-                headerLogo = { AppLogo(modifier = Modifier.fillMaxSize()) },
+                headerLogo = { AppWordmark() },
             )
         },
         map = { showManageButton, mapModifier ->

@@ -35,7 +35,7 @@ import dev.giste.odometer.OdometerController
 import dev.giste.roadbook.RoadbookController
 import dev.giste.roadbooknavigator.MainActivity
 import dev.giste.roadbooknavigator.domain.coordination.RoadbookOdometerCoordinator
-import dev.giste.roadbooknavigator.ui.AppLogoTestTags
+import dev.giste.roadbooknavigator.ui.AppWordmarkTestTags
 import dev.giste.roadbooknavigator.ui.dashboard.DashboardTestTags
 import dev.giste.roadbooknavigator.ui.dashboard.pressNumpadKeys
 import javax.inject.Inject
@@ -100,20 +100,22 @@ class DashboardIntegrationTest {
     }
 
     @Test
-    fun importRoadbook_opensAtItsHeaderWithTheAppLogo() {
+    fun importRoadbook_opensAtItsHeaderWithTheAppWordmark() {
         roadbook.importExample()
 
         // route_example.rn2 has no name and four shown waypoints.
         composeRule.awaitText("4 waypoints")
         composeRule.onNodeWithText("Untitled roadbook").assertIsDisplayed()
         composeRule.onNode(
-            hasTestTag(AppLogoTestTags.LOGO) and hasAnyAncestor(hasTestTag(ROADBOOK_HEADER_TAG)),
+            hasTestTag(AppWordmarkTestTags.WORDMARK) and hasAnyAncestor(hasTestTag(ROADBOOK_HEADER_TAG)),
         ).assertIsDisplayed()
     }
 
     @Test
     fun longPressWaypointDistance_setsThePartialToIt() {
         roadbook.importExample()
+        // The roadbook opens at its header, which leaves no room for the second waypoint.
+        runBlocking { roadbook.moveToNextWaypoint() }
         composeRule.awaitText("2")
         composeRule.awaitPartial("0.00")
 

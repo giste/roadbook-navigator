@@ -206,16 +206,6 @@ class RoadbookViewerContentTest {
     }
 
     @Test
-    fun content_atHeader_headerIsTwoRowsHigh() {
-        show(RoadbookUiState(roadbook = content(position = 0)))
-
-        val headerHeight = rule.onNodeWithTag(RoadbookViewerTestTags.HEADER)
-            .fetchSemanticsNode().size.height
-        val rowHeight = waypointRows().first().size.height
-        assertEquals(HEADER_HEIGHT_IN_ROWS * rowHeight, headerHeight.toFloat(), TOLERANCE_PX * 2)
-    }
-
-    @Test
     fun content_headerLogo_isShownInTheHeader() {
         show(
             RoadbookUiState(roadbook = content(position = 0)),
@@ -576,10 +566,11 @@ class RoadbookViewerContentTest {
         show(RoadbookUiState(roadbook = content(position = 1)))
         scrollStops.clear()
 
-        // The header is not composed yet, but it is two rows high.
+        // The header is not composed yet, so its height is unknown, but it is shorter than two
+        // rows: the list scrolls back past more than half of it and stops at its top.
         dragUpAndHold(
             rowFraction = -0.7f,
-            rowHeight = HEADER_HEIGHT_IN_ROWS * waypointRows().first().size.height,
+            rowHeight = 2f * waypointRows().first().size.height,
         )
 
         assertTopRowAligned()
