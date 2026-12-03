@@ -21,7 +21,8 @@ import dev.giste.geo.Distance
 import dev.giste.geo.GeoPoint
 
 /**
- * A waypoint numbered [number], with the given distances and everything else at a neutral value.
+ * A waypoint numbered [number], with the given distances and position, and everything else at a
+ * neutral value.
  *
  * The first waypoint has no distance from a previous one unless the test says otherwise, so a
  * list of `testWaypoint(1)`, `testWaypoint(2)`, … is a valid roadbook.
@@ -31,9 +32,10 @@ internal fun testWaypoint(
     partial: Distance = Distance.meters(100.0 * (number - 1)),
     distanceFromPrevious: Distance = if (number == 1) Distance.ZERO else Distance.meters(100.0),
     resetsPartial: Boolean = false,
+    position: GeoPoint = GeoPoint(latitude = 40.0, longitude = -3.0),
 ): Waypoint = Waypoint(
     number = WaypointNumber(number),
-    position = GeoPoint(latitude = 40.0, longitude = -3.0),
+    position = position,
     altitude = null,
     partial = partial,
     distanceFromPrevious = distanceFromPrevious,

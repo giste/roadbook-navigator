@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
@@ -38,9 +39,11 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.giste.core.ui.theme.GisteTheme
 import dev.giste.geo.Distance
+import dev.giste.geo.GeoPoint
 import dev.giste.roadbook.RoadbookStyle
 import dev.giste.roadbook.domain.roadbook.Roadbook
 import dev.giste.roadbook.domain.roadbook.testWaypoint
@@ -60,11 +63,18 @@ class RoadbookHeaderTest {
     @get:Rule
     val rule = createComposeRule()
 
-    /** Three waypoints: 1,250 m and then 2,005.5 m from the previous one, 3,255.5 m in all. */
+    /**
+     * Three waypoints: 1,250 m and then 2,005.5 m from the previous one, 3,255.5 m in all. The
+     * first is north-west of (0, 0), the last south-east, so the positions cover every hemisphere.
+     */
     private val waypoints = listOf(
-        testWaypoint(1),
+        testWaypoint(1, position = GeoPoint(latitude = 40.61058333, longitude = -3.71465)),
         testWaypoint(2, distanceFromPrevious = Distance.meters(1_250.0)),
-        testWaypoint(3, distanceFromPrevious = Distance.meters(2_005.5)),
+        testWaypoint(
+            3,
+            distanceFromPrevious = Distance.meters(2_005.5),
+            position = GeoPoint(latitude = -33.9, longitude = 151.2),
+        ),
     )
 
     private val full = Roadbook(
@@ -111,7 +121,8 @@ class RoadbookHeaderTest {
 
         rule.onNode(inHeader("Stage 2")).assertIsDisplayed()
         rule.onNode(inHeader("Through the river bed")).assertIsDisplayed()
-        rule.onNode(inHeader("Albox → Huércal-Overa")).assertIsDisplayed()
+        rule.onNode(inHeader("Albox")).assertIsDisplayed()
+        rule.onNode(inHeader("Huércal-Overa")).assertIsDisplayed()
         rule.onNode(inHeader("3 waypoints")).assertIsDisplayed()
         rule.onNode(inHeader("3.26 km")).assertIsDisplayed()
     }
@@ -134,39 +145,142 @@ class RoadbookHeaderTest {
     fun header_noDescription_showsNoDescriptionLine() {
         show(full.copy(description = ""))
 
-        // Name, route, waypoints and length: nothing else.
-        assertEquals(4, headerTexts().size)
+        // Name, start, end, waypoints and length: nothing else.
+        assertEquals(5, headerTexts().size)
     }
 
     @Test
-    fun header_onlyStartLocation_saysFrom() {
+    fun header_locations_startArrowEndSideBySide() {
+        show(full)
+
+        val start = bounds(inHeader("Albox"))
+        val arrow = bounds(hasTestTag(RoadbookViewerTestTags.ROUTE_ARROW))
+        val end = bounds(inHeader("Huércal-Overa"))
+        assertTrue(start.right <= arrow.left)
+        assertTrue(arrow.right <= end.left)
+    }
+
+    @Test
+    fun header_noEndLocation_showsLastWaypointPosition() {
         show(full.copy(endLocation = ""))
 
-        rule.onNode(inHeader("From Albox")).assertIsDisplayed()
+        assertEquals(
+            listOf("Albox", "33°54.000'S", "151°12.000'E"),
+            routeTexts(),
+        )
     }
 
     @Test
-    fun header_onlyEndLocation_saysTo() {
+    fun header_blankStartLocation_showsFirstWaypointPosition() {
         show(full.copy(startLocation = " "))
 
-        rule.onNode(inHeader("To Huércal-Overa")).assertIsDisplayed()
+        // Rounded to the thousandth of a minute.
+        assertEquals(listOf("40°36.635'N", "3°42.879'W", "Huércal-Overa"), routeTexts())
     }
 
     @Test
-    fun header_noLocations_showsNoRouteLine() {
+    fun header_minutesRoundingUpTo60_carryIntoTheDegrees() {
+        val roadbook = Roadbook(
+            waypoints = listOf(
+                testWaypoint(1, position = GeoPoint(latitude = 40.9999999, longitude = 0.1)),
+            ),
+        )
+
+        show(roadbook)
+
+        // 40°59.999994' rounds to 41°00.000', and minutes always have two whole digits.
+        rule.onAllNodes(inHeader("41°00.000'N")).assertCountEquals(2)
+        rule.onAllNodes(inHeader("0°06.000'E")).assertCountEquals(2)
+    }
+
+    @Test
+    fun header_noLocations_showsBothPositionsStackedAroundTheArrow() {
         show(full.copy(startLocation = "", endLocation = ""))
 
-        // Name, description, waypoints and length: nothing else.
-        assertEquals(4, headerTexts().size)
-        rule.onAllNodes(hasText("→", substring = true)).assertCountEquals(0)
+        val startLatitude = bounds(inHeader("40°36.635'N"))
+        val startLongitude = bounds(inHeader("3°42.879'W"))
+        val arrow = bounds(hasTestTag(RoadbookViewerTestTags.ROUTE_ARROW))
+        val endLatitude = bounds(inHeader("33°54.000'S"))
+        val endLongitude = bounds(inHeader("151°12.000'E"))
+        // Latitude above longitude, centered on each other.
+        assertTrue(startLatitude.bottom <= startLongitude.top)
+        assertEquals(startLatitude.center.x, startLongitude.center.x, TOLERANCE_PX)
+        assertTrue(endLatitude.bottom <= endLongitude.top)
+        assertEquals(endLatitude.center.x, endLongitude.center.x, TOLERANCE_PX)
+        // Start, arrow, end, from left to right, the arrow between the lines of each end.
+        assertTrue(maxOf(startLatitude.right, startLongitude.right) <= arrow.left)
+        assertTrue(arrow.right <= endLatitude.left)
+        assertTrue(arrow.top >= startLatitude.top && arrow.bottom <= startLongitude.bottom)
     }
 
     @Test
-    fun header_bareRoadbook_showsPlaceholderCountAndLength() {
+    fun header_everyLine_isCentered() {
+        show(full.copy(endLocation = ""), logo = true)
+
+        val center = bounds(hasTestTag(RoadbookViewerTestTags.HEADER)).center.x
+        // A line of two pieces is centered as a whole: from the start of one to the end of the
+        // other. The end's longitude is wider than its latitude.
+        val route = bounds(inHeader("Albox")).left..bounds(inHeader("151°12.000'E")).right
+        val numbers = bounds(inHeader("3 waypoints")).left..bounds(inHeader("3.26 km")).right
+        val lines = listOf(
+            bounds(hasTestTag(LOGO)).let { it.left..it.right },
+            bounds(inHeader("Stage 2")).let { it.left..it.right },
+            bounds(inHeader("Through the river bed")).let { it.left..it.right },
+            route,
+            numbers,
+        )
+        lines.forEach { line ->
+            assertEquals(center, (line.start + line.endInclusive) / 2, TOLERANCE_PX)
+        }
+    }
+
+    @Test
+    fun header_longTexts_areCenteredLineByLine() {
+        val long = "Very long text ".repeat(4).trim()
+        show(full.copy(name = long, description = long, startLocation = long, endLocation = long))
+
+        val layouts = mutableListOf<TextLayoutResult>()
+        rule.onAllNodes(inHeader(long)).fetchSemanticsNodes().forEach { node ->
+            node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        }
+        // Name, description, start and end: each centers its lines.
+        assertEquals(4, layouts.size)
+        layouts.forEach { layout ->
+            assertEquals(TextAlign.Center, layout.layoutInput.style.textAlign)
+        }
+    }
+
+    @Test
+    fun header_longLocations_eachKeepsHalfTheRoom() {
+        val long = "Very long location name ".repeat(10).trim()
+        show(full.copy(startLocation = long, endLocation = long))
+
+        val header = bounds(hasTestTag(RoadbookViewerTestTags.HEADER))
+        val arrow = bounds(hasTestTag(RoadbookViewerTestTags.ROUTE_ARROW))
+        // The arrow stays in the middle, inside the header.
+        assertEquals(header.center.x, arrow.center.x, header.width * 0.05f)
+    }
+
+    @Test
+    fun header_bareRoadbook_showsPlaceholderPositionsCountAndLength() {
         show(Roadbook(waypoints = waypoints.take(1)))
 
-        assertEquals(listOf("Untitled roadbook", "1 waypoint", "0.00 km"), headerTexts())
+        // With one waypoint, the route starts and ends at it.
+        assertEquals(
+            listOf(
+                "Untitled roadbook",
+                "40°36.635'N",
+                "3°42.879'W",
+                "40°36.635'N",
+                "3°42.879'W",
+                "1 waypoint",
+                "0.00 km",
+            ),
+            headerTexts(),
+        )
     }
+
+
 
     @Test
     fun header_withLogo_showsIt() {
@@ -227,10 +341,25 @@ class RoadbookHeaderTest {
         show(full.copy(name = "", startLocation = ""))
 
         rule.onNodeWithText("Roadbook sin título").assertIsDisplayed()
-        rule.onNodeWithText("Hasta Huércal-Overa").assertIsDisplayed()
+        rule.onNodeWithText("40°36,635'N").assertIsDisplayed()
+        rule.onNodeWithText("3°42,879'O").assertIsDisplayed()
         rule.onNodeWithText("3 viñetas").assertIsDisplayed()
         rule.onNodeWithText("3,26 km").assertIsDisplayed()
     }
+
+    /** Where the node matching [matcher] is drawn. */
+    private fun bounds(matcher: SemanticsMatcher) =
+        rule.onNode(matcher).fetchSemanticsNode().boundsInRoot
+
+    /**
+     * The texts of the route line: those between the description and the waypoint count, in
+     * the order [headerTexts] gives them.
+     */
+    private fun routeTexts(): List<String> =
+        headerTexts()
+            .dropWhile { it != full.description }
+            .drop(1)
+            .takeWhile { !it.endsWith("waypoints") }
 
     /** Every text shown in the header, top to bottom and start to end. */
     private fun headerTexts(): List<String> =

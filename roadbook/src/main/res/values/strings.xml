@@ -19,12 +19,14 @@
 
     <!-- Header: the name of a roadbook whose file gives none. -->
     <string name="roadbook_header_untitled">Untitled roadbook</string>
-    <!-- Header: where the route starts and ends. %1$s is the start location, %2$s the end location. -->
-    <string name="roadbook_header_route">%1$s → %2$s</string>
-    <!-- Header: where the route starts, when the file gives no end location. %1$s is the start location. -->
-    <string name="roadbook_header_route_from">From %1$s</string>
-    <!-- Header: where the route ends, when the file gives no start location. %1$s is the end location. -->
-    <string name="roadbook_header_route_to">To %1$s</string>
+    <!-- Header: a latitude north of the equator, shown above the longitude for the start or the end when the file gives no location. %1$d is the whole degrees, %2$s the minutes, e.g. 40°36.635'N. -->
+    <string name="roadbook_header_latitude_north">%1$d°%2$s\'N</string>
+    <!-- Header: a latitude south of the equator. %1$d is the whole degrees, %2$s the minutes, e.g. 33°54.000'S. -->
+    <string name="roadbook_header_latitude_south">%1$d°%2$s\'S</string>
+    <!-- Header: a longitude east of Greenwich. %1$d is the whole degrees, %2$s the minutes, e.g. 151°12.000'E. -->
+    <string name="roadbook_header_longitude_east">%1$d°%2$s\'E</string>
+    <!-- Header: a longitude west of Greenwich. %1$d is the whole degrees, %2$s the minutes, e.g. 3°42.879'W. -->
+    <string name="roadbook_header_longitude_west">%1$d°%2$s\'W</string>
     <!-- Header: how many waypoints the roadbook has. -->
     <plurals name="roadbook_header_waypoints">
         <item quantity="one">%1$d waypoint</item>
