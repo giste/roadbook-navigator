@@ -80,6 +80,19 @@ Open the project in a recent Android Studio, or build from the command line:
 ./gradlew lint                 # run lint
 ```
 
+`./gradlew assembleRelease` builds the release APK. It is signed only when a `keystore.properties`
+file in the project root names the signing key:
+
+```properties
+storeFile=/absolute/path/to/release.jks
+storePassword=…
+keyAlias=…
+keyPassword=…
+```
+
+Without it, the release APK is left unsigned. The file and the keystore are secrets: they are
+ignored by Git and must never be committed.
+
 The project is split into modules. Each one has a README with its responsibility, public API,
 design decisions and tests:
 

@@ -2,6 +2,7 @@
 <!-- App strings (Spanish, used for every Spanish locale). Every key in values/strings.xml must exist here. -->
 <resources>
     <string name="app_name">Roadbook Navigator</string>
+    <string name="app_launcher_label">@string/app_name</string>
 
     <!-- Precise location permission, shown by the core permission gate -->
     <string name="app_permission_location_action_allow">Permitir ubicación</string>
