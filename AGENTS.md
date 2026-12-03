@@ -27,8 +27,7 @@ Base package: `dev.giste.roadbooknavigator`. App-specific module packages are `d
 7. **Everything is in English**: code, identifiers, comments, KDoc, commit messages, file names and logs.
 8. **Document everything.** Public API gets full KDoc. Internal and private code gets KDoc or comments too (see [§9](#9-documentation)).
 9. **Every change comes with tests.** It covers every functionality, branch, error path and screen state (see [§10](#10-testing)).
-10. **Code copied from the previous project is not exempt.** Before you use it, make it follow every rule in this file: visibility, docs, strings, sealed states, tests, naming.
-11. **Never commit without the developer's explicit approval of that specific commit.** The same applies to anything that changes or publishes history: push, merge, rebase, amend, tag (see [§12](#12-git-workflow)).
+10. **Never commit without the developer's explicit approval of that specific commit.** The same applies to anything that changes or publishes history: push, merge, rebase, amend, tag (see [§12](#12-git-workflow)).
 
 ---
 
@@ -379,7 +378,7 @@ The test suite is exhaustive: **every functionality, branch, error path, sealed 
   - **Footer:** `BREAKING CHANGE: <description>` for incompatible public API or persisted-format changes, and issue references such as `Refs: #12`.
   - Example: `feat(roadbook): reset partial on long press`.
 - **Atomic commits:** one logical change per commit. Code and its tests go in the same commit. Package moves and renames go in their own commit, separate from functional changes (see [§5.1](#51-package-layout-per-module)).
-- **Every commit builds and passes the tests** listed in [§13](#13-agent-workflow), step 5. Do not commit work in progress to a shared branch.
+- **Every commit builds and passes the tests** listed in [§13](#13-agent-workflow), step 4. Do not commit work in progress to a shared branch.
 - **Stage deliberately.** Add files by path and review the staged diff (`git diff --staged`) before asking for approval. Avoid `git add -A` / `git add .`, which can pick up unrelated or private files.
 - **Never commit** build outputs, IDE files, `local.properties`, signing keys, keystores, API keys, `.env` files or other secrets. Keep `.gitignore` up to date instead.
 - **Never bypass hooks** (`--no-verify`) or sign-off/signing requirements.
@@ -432,14 +431,13 @@ The test suite is exhaustive: **every functionality, branch, error path, sealed 
 1. **Understand first.** Read the module's `README.md`, its public API and the existing tests before you change anything. If the README is missing or out of date, say so.
 2. **Keep changes scoped** to the task. Do not refactor unrelated code or change public APIs unless asked.
 3. **Ask before you:** add a dependency or modify `libs.versions.toml`, change the module graph, change a public API used by other modules, change a persisted data format (this may need a migration), delete user-facing functionality, or commit, push or otherwise change Git history (see [§12](#12-git-workflow)).
-4. **When adapting code from the previous project,** bring it fully into compliance with this file and add the missing tests and documentation.
-5. **Before finishing,** make sure all of these pass:
+4. **Before finishing,** make sure all of these pass:
    - `./gradlew assembleDebug`
    - `./gradlew testDebugUnitTest`
    - `./gradlew lint` (no new warnings, no missing translations)
    - `./gradlew connectedDebugAndroidTest` when UI or instrumented tests changed and a device is available
    - any formatter or static-analysis task configured in the project
-6. **Definition of done:**
+5. **Definition of done:**
    - [ ] Module boundaries and visibility rules are respected (explicit API, root package holds only public API, layer packages hold no public declarations).
    - [ ] No exceptions escape flows. Failures are sealed states.
    - [ ] All new user-facing strings exist in `values` and `values-es`.
