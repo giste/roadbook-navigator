@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -8,6 +10,16 @@ plugins {
     // Lists the open-source libraries the app ships, with their licences, for the About screen.
     alias(libs.plugins.aboutlibraries)
 }
+
+/**
+ * The release signing key, from `keystore.properties` in the project root: `storeFile`,
+ * `storePassword`, `keyAlias` and `keyPassword`. The file and the keystore hold secrets, so they
+ * are never committed (see `.gitignore`). Without the file, release builds are left unsigned, so
+ * any machine can still build and test the project.
+ */
+val releaseKeystoreProperties: Properties? = rootProject.file("keystore.properties")
+    .takeIf { it.exists() }
+    ?.let { file -> Properties().apply { file.inputStream().use(::load) } }
 
 android {
     namespace = "dev.giste.roadbooknavigator"
@@ -22,13 +34,31 @@ android {
         minSdk = 33
         targetSdk = 37
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (releaseKeystoreProperties != null) {
+            create("release") {
+                storeFile = file(releaseKeystoreProperties.getProperty("storeFile"))
+                storePassword = releaseKeystoreProperties.getProperty("storePassword")
+                keyAlias = releaseKeystoreProperties.getProperty("keyAlias")
+                keyPassword = releaseKeystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            // A package of its own, so a debug build installs next to the release one instead of
+            // replacing it (they are signed with different keys). Its launcher label comes from
+            // src/debug/res.
+            applicationIdSuffix = ".debug"
+        }
         release {
+            signingConfig = signingConfigs.findByName("release")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
