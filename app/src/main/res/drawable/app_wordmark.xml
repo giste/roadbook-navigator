@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026  Giste
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+
+<!--
+  The app's wordmark: the launcher icon's R and N with "oadbook" and "avigator" beside them.
+  The words are Roboto Black (SIL Open Font License 1.1) at 23.3 units, skewed 14° to the
+  icon's slant, drawn as paths so no device font can replace them.
+  -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="165dp"
+    android:height="74dp"
+    android:viewportWidth="165"
+    android:viewportHeight="74">
+    <!-- Drawn in the launcher icon's 108-unit space, so the R and N match it. -->
+    <group
+        android:translateX="-22"
+        android:translateY="-18">
+        <path
+            android:fillColor="#EAE2D4"
+            android:pathData="M32,18H177A10,10 0,0 1,187 28V82A10,10 0,0 1,177 92H32A10,10 0,0 1,22 82V28A10,10 0,0 1,32 18Z" />
+        <path
+            android:pathData="M38,58L45.5,28"
+            android:strokeWidth="8"
+            android:fillColor="#00000000"
+            android:strokeColor="#D97A1C" />
+        <path
+            android:pathData="M39.5,26.5L51.5,29.5"
+            android:strokeWidth="2"
+            android:fillColor="#00000000"
+            android:strokeColor="#D97A1C" />
+        <path
+            android:pathData="M41,54C41,54 48.5,54 53,54C58.5,54 62,50 62,45C62,40 58.5,36 53,36C47.5,36 35,36 35,36"
+            android:strokeWidth="8"
+            android:fillColor="#00000000"
+            android:strokeColor="#9C3A16" />
+        <path
+            android:pathData="M35,30V42"
+            android:strokeWidth="2"
+            android:fillColor="#00000000"
+            android:strokeColor="#9C3A16" />
+        <path
+            android:pathData="M34,74L39,54H53L58,74C61,70 63,65.79 68,65.79"
+            android:strokeWidth="8"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:fillColor="#00000000"
+            android:strokeColor="#3E1A0C" />
+        <path
+            android:pathData="M79,65.79L68,73.58V58Z"
+            android:fillColor="#3E1A0C" />
+        <!-- "oadbook", one path per letter. -->
+        <path
+            android:pathData="M68.7,52l.1-.3q.3-1.3 1-2.5q.7-1.1 1.6-2q1-.8 2.2-1.3q1.2-.4 2.7-.4q1.4 0 2.4 .4q1 .5 1.5 1.3q.6 .9 .7 2q.1 1.2-.2 2.5l-.1 .3q-.3 1.3-1 2.5q-.7 1.1-1.6 1.9q-1 .9-2.2 1.4q-1.2 .4-2.7 .4q-1.4 0-2.4-.4q-1-.5-1.6-1.4q-.5-.8-.6-1.9q-.1-1.2 .2-2.5zM72.6,51.7l0 .3q-.2 .7-.3 1.3q0 .6 .1 1q.1 .5 .5 .7q.3 .3 .9 .3q.6 0 1.1-.3q.5-.2 .8-.7q.4-.4 .6-1q.3-.6 .5-1.3l0-.3q.2-.6 .2-1.2q.1-.6 0-1.1q-.2-.5-.5-.7q-.4-.3-1-.3q-.6 0-1 .3q-.5 .2-.9 .7q-.3 .5-.6 1.1q-.2 .6-.4 1.2z"
+            android:fillColor="#9C3A16" />
+        <path
+            android:pathData="M88,54.9l1.2-5.1q.1-.5 .1-.9q-.1-.3-.3-.6q-.3-.2-.8-.2q-.5 0-.8 .2q-.3 .1-.6 .4q-.2 .3-.3 .8l-3.9 0q.2-.9 .8-1.6q.6-.7 1.4-1.3q.9-.5 1.9-.8q1.1-.3 2.3-.3q1.5 0 2.5 .5q1.1 .4 1.5 1.4q.4 1 .1 2.5l-1.3 5q-.3 1.2-.3 1.8q0 .6 .1 1.1l0 .2l-3.9 0q-.1-.6 0-1.4q0-.8 .3-1.7zM89.5,50.5l-.5 2l-1.7 0q-.5 0-.9 .2q-.4 .1-.7 .4q-.3 .2-.5 .6q-.1 .3-.2 .6q-.1 .4 0 .6q.1 .3 .3 .4q.3 .2 .6 .2q.7 0 1.2-.2q.5-.3 .8-.6q.3-.4 .4-.7l.5 1.6q-.4 .4-.8 .9q-.4 .5-.9 .8q-.5 .4-1.2 .7q-.7 .2-1.6 .2q-1.1 0-1.9-.4q-.9-.5-1.2-1.3q-.4-.9-.1-2q.2-.9 .8-1.7q.5-.7 1.3-1.3q.9-.5 2-.7q1.2-.3 2.7-.3z"
+            android:fillColor="#9C3A16" />
+        <path
+            android:pathData="M100.9,55.2l3.7-14.7l3.9 0l-4.4 17.5l-3.5 0zM94.2,52l0-.2q.4-1.4 1-2.6q.6-1.2 1.4-2q.8-.8 1.8-1.3q1-.4 2.2-.4q1 0 1.7 .4q.7 .5 1 1.4q.4 .9 .4 2q.1 1.2-.1 2.5l0 .3q-.5 1.2-1.2 2.3q-.6 1.2-1.4 2q-.7 .9-1.6 1.3q-.9 .5-2 .5q-1.2 0-2-.4q-.7-.5-1.1-1.3q-.4-.9-.4-2q-.1-1.2 .3-2.5zM98.1,51.8l-.1 .2q-.2 .7-.2 1.3q-.1 .6 0 1q.2 .5 .5 .7q.3 .3 .8 .3q.8 0 1.3-.4q.6-.3 1-1q.4-.6 .6-1.5l.2-.9q.2-.8 .2-1.3q0-.6-.1-1q-.2-.4-.6-.6q-.3-.2-.9-.2q-.5 0-.9 .3q-.5 .2-.8 .7q-.3 .4-.6 1q-.2 .6-.4 1.4z"
+            android:fillColor="#9C3A16" />
+        <path
+            android:pathData="M110.7,40.5l3.8 0l-3.6 14.5l-1.2 3l-3.4 0zM119.3,51.7l-.1 .2q-.3 1.4-.9 2.6q-.6 1.1-1.4 2q-.8 .8-1.8 1.3q-1 .4-2.2 .4q-1.2 0-1.8-.5q-.7-.4-1-1.3q-.4-.9-.4-2q0-1.1 .1-2.4l.1-.3q.5-1.3 1.1-2.4q.6-1.2 1.3-2q.8-.9 1.7-1.4q.9-.4 2-.4q1.3 0 2 .4q.8 .5 1.2 1.3q.4 .9 .4 2q0 1.2-.3 2.5zM115.4,51.9l0-.2q.2-.7 .3-1.3q0-.5-.1-1q-.1-.5-.4-.7q-.3-.3-.9-.3q-.6 0-1.1 .2q-.4 .2-.8 .6q-.3 .4-.5 .9q-.3 .6-.4 1.3l-.3 .9q-.2 .9-.2 1.6q0 .7 .4 1q.4 .4 1.2 .4q.7 0 1.1-.3q.4-.2 .7-.6q.3-.5 .6-1.1q.2-.6 .4-1.4z"
+            android:fillColor="#9C3A16" />
+        <path
+            android:pathData="M120.4,52l.1-.3q.3-1.3 1-2.5q.7-1.1 1.6-2q1-.8 2.2-1.3q1.2-.4 2.7-.4q1.4 0 2.4 .4q1 .5 1.5 1.3q.6 .9 .7 2q.1 1.2-.2 2.5l-.1 .3q-.3 1.3-1 2.5q-.7 1.1-1.6 1.9q-1 .9-2.2 1.4q-1.3 .4-2.7 .4q-1.4 0-2.4-.4q-1-.5-1.6-1.4q-.5-.8-.6-1.9q-.1-1.2 .2-2.5zM124.3,51.7l-.1 .3q-.1 .7-.2 1.3q0 .6 .1 1q.1 .5 .5 .7q.3 .3 .9 .3q.6 0 1.1-.3q.5-.2 .8-.7q.4-.4 .6-1q.3-.6 .5-1.3l0-.3q.2-.6 .2-1.2q.1-.6 0-1.1q-.2-.5-.5-.7q-.4-.3-1-.3q-.6 0-1 .3q-.5 .2-.9 .7q-.3 .5-.6 1.1q-.2 .6-.4 1.2z"
+            android:fillColor="#9C3A16" />
+        <path
+            android:pathData="M133.5,52l.1-.3q.3-1.3 1-2.5q.6-1.1 1.6-2q1-.8 2.2-1.3q1.2-.4 2.7-.4q1.4 0 2.4 .4q1 .5 1.5 1.3q.6 .9 .7 2q.1 1.2-.3 2.5l0 .3q-.3 1.3-1 2.5q-.7 1.1-1.7 1.9q-.9 .9-2.1 1.4q-1.3 .4-2.7 .4q-1.4 0-2.4-.4q-1-.5-1.6-1.4q-.5-.8-.6-1.9q-.1-1.2 .2-2.5zM137.4,51.7l-.1 .3q-.1 .7-.2 1.3q0 .6 .1 1q.1 .5 .5 .7q.3 .3 .9 .3q.6 0 1.1-.3q.5-.2 .8-.7q.4-.4 .6-1q.3-.6 .5-1.3l0-.3q.2-.6 .2-1.2q.1-.6-.1-1.1q-.1-.5-.4-.7q-.4-.3-1-.3q-.6 0-1.1 .3q-.4 .2-.8 .7q-.3 .5-.6 1.1q-.2 .6-.4 1.2z"
+            android:fillColor="#9C3A16" />
+        <path
+            android:pathData="M153.8,40.5l-4.4 17.5l-3.8 0l4.4-17.5zM160.4,45.7l-6.9 6.3l-3.5 2.8l-1.1-2.5l3.1-3l3.8-3.6zM153.2,58l-1.9-5.6l3.4-2l2.9 7.6z"
+            android:fillColor="#9C3A16" />
+        <!-- "avigator", one path per letter. -->
+        <path
+            android:pathData="M86.9,74.9l1.2-5.1q.2-.5 .1-.9q0-.3-.3-.6q-.3-.2-.8-.2q-.4 0-.8 .2q-.3 .1-.6 .4q-.2 .3-.3 .8l-3.8 0q.2-.9 .7-1.6q.6-.7 1.4-1.3q.9-.5 2-.8q1-.3 2.3-.3q1.4 0 2.5 .5q1 .4 1.4 1.4q.4 1 .1 2.5l-1.3 5q-.3 1.2-.3 1.8q0 .6 .1 1.1l0 .2l-3.9 0q-.1-.6 0-1.4q0-.8 .3-1.7zM88.4,70.5l-.5 2l-1.6 0q-.6 0-1 .2q-.4 .1-.7 .4q-.3 .2-.4 .6q-.2 .3-.3 .6q-.1 .4 0 .6q.1 .3 .4 .4q.2 .2 .6 .2q.6 0 1.1-.2q.5-.3 .8-.6q.4-.4 .4-.7l.5 1.6q-.3 .4-.8 .9q-.4 .5-.9 .8q-.5 .4-1.2 .7q-.7 .2-1.5 .2q-1.2 0-2-.4q-.8-.5-1.2-1.3q-.4-.9-.1-2q.2-.9 .8-1.7q.5-.7 1.4-1.3q.8-.5 1.9-.7q1.2-.3 2.7-.3z"
+            android:fillColor="#3E1A0C" />
+        <path
+            android:pathData="M97.2,75.4l4.8-9.7l4 0l-7 12.3l-2.4 0zM98.2,65.7l-.1 9.7l-.7 2.6l-2.4 0l-.9-12.3z"
+            android:fillColor="#3E1A0C" />
+        <path
+            android:pathData="M111.2,65.7l-3 12.3l-3.9 0l3.1-12.3zM108,62.5q.2-.8 .9-1.3q.7-.5 1.6-.5q1 0 1.5 .5q.4 .5 .2 1.3q-.2 .8-.9 1.4q-.7 .5-1.7 .5q-.9 0-1.4-.5q-.5-.6-.2-1.4z"
+            android:fillColor="#3E1A0C" />
+        <path
+            android:pathData="M121.3,65.7l3.5 0l-2.9 11.8q-.5 1.7-1.5 2.9q-1.1 1.2-2.7 1.8q-1.5 .6-3.4 .6q-.9 0-1.7-.2q-.8-.2-1.4-.6q-.7-.4-1-1l2.1-2.2q.4 .5 1 .8q.6 .4 1.5 .4q.9 0 1.5-.3q.6-.3 1.1-.8q.4-.6 .6-1.4l2.2-8.9zM111.6,72l0-.2q.4-1.4 1-2.6q.7-1.2 1.5-2q.9-.8 1.9-1.3q1.1-.4 2.2-.4q1.3 0 2 .4q.7 .5 1 1.4q.3 .9 .2 2q0 1.2-.1 2.5l-.1 .3q-.5 1.2-1.1 2.3q-.6 1.2-1.4 2q-.7 .9-1.6 1.3q-.9 .5-2.1 .5q-1.1 0-1.9-.4q-.8-.5-1.3-1.3q-.4-.9-.5-2q-.1-1.2 .3-2.5zM115.5,71.8l-.1 .2q-.2 .7-.2 1.3q0 .6 .2 1q.1 .5 .5 .7q.3 .3 .9 .3q.8 0 1.4-.4q.6-.3 1-1q.4-.6 .5-1.5l.3-.9q.2-.8 .2-1.3q0-.6-.2-1q-.1-.4-.5-.6q-.4-.2-1-.2q-.6 0-1 .3q-.5 .2-.9 .7q-.4 .4-.7 1q-.3 .6-.4 1.4z"
+            android:fillColor="#3E1A0C" />
+        <path
+            android:pathData="M131.1,74.9l1.3-5.1q.1-.5 0-.9q0-.3-.3-.6q-.2-.2-.8-.2q-.4 0-.8 .2q-.3 .1-.5 .4q-.3 .3-.4 .8l-3.8 0q.2-.9 .8-1.6q.5-.7 1.4-1.3q.8-.5 1.9-.8q1.1-.3 2.3-.3q1.5 0 2.5 .5q1 .4 1.5 1.4q.4 1 0 2.5l-1.2 5q-.3 1.2-.4 1.8q0 .6 .2 1.1l-.1 .2l-3.8 0q-.2-.6-.1-1.4q.1-.8 .3-1.7zM132.7,70.5l-.5 2l-1.7 0q-.5 0-1 .2q-.4 .1-.6 .4q-.3 .2-.5 .6q-.2 .3-.3 .6q-.1 .4 0 .6q.1 .3 .4 .4q.2 .2 .6 .2q.6 0 1.1-.2q.5-.3 .9-.6q.3-.4 .4-.7l.4 1.6q-.3 .4-.7 .9q-.4 .5-1 .8q-.5 .4-1.2 .7q-.6 .2-1.5 .2q-1.1 0-2-.4q-.8-.5-1.2-1.3q-.3-.9-.1-2q.3-.9 .8-1.7q.5-.7 1.4-1.3q.8-.5 2-.7q1.1-.3 2.6-.3z"
+            android:fillColor="#3E1A0C" />
+        <path
+            android:pathData="M145.9,65.7l-.7 2.7l-7.4 0l.6-2.7zM140.8,62.6l3.8 0l-2.8 11.4q-.1 .5-.1 .7q0 .3 .3 .4q.2 .1 .7 .1q.3 0 .6 0q.2 0 .4 0l-.7 2.7q-.5 .2-1.1 .2q-.5 .1-1.1 .1q-1.3 0-2-.4q-.8-.3-1.1-1.2q-.2-.8 .1-2.1z"
+            android:fillColor="#3E1A0C" />
+        <path
+            android:pathData="M145.3,72l.1-.3q.3-1.3 1-2.5q.7-1.1 1.6-2q1-.8 2.2-1.3q1.3-.4 2.7-.4q1.5 0 2.4 .4q1 .5 1.6 1.3q.5 .9 .6 2q.1 1.2-.2 2.5l-.1 .3q-.3 1.3-1 2.5q-.7 1.1-1.6 1.9q-1 .9-2.2 1.4q-1.2 .4-2.7 .4q-1.4 0-2.4-.4q-1-.5-1.5-1.4q-.6-.8-.7-1.9q-.1-1.2 .2-2.5zM149.2,71.7l0 .3q-.2 .7-.2 1.3q-.1 .6 0 1q.2 .5 .5 .7q.4 .3 1 .3q.6 0 1-.3q.5-.2 .9-.7q.3-.4 .6-1q.2-.6 .4-1.3l.1-.3q.1-.6 .2-1.2q0-.6-.1-1.1q-.1-.5-.5-.7q-.3-.3-.9-.3q-.6 0-1.1 .3q-.5 .2-.8 .7q-.4 .5-.6 1.1q-.3 .6-.5 1.2z"
+            android:fillColor="#3E1A0C" />
+        <path
+            android:pathData="M163.6,68.7l-2.3 9.3l-3.8 0l3-12.3l3.6 0zM168,65.6l-.9 3.6q-.3-.1-.6-.1q-.4 0-.7 0q-.7 0-1.2 .1q-.5 .2-.9 .5q-.4 .3-.6 .7q-.3 .5-.4 1.1l-.6-.5q.3-1.2 .8-2.2q.5-1 1.1-1.8q.7-.7 1.4-1.1q.8-.4 1.6-.4q.3 0 .5 0q.3 0 .5 .1z"
+            android:fillColor="#3E1A0C" />
+    </group>
+</vector>

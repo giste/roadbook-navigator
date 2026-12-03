@@ -25,12 +25,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,10 +38,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import dev.giste.core.ui.component.AutoSizeText
 import dev.giste.core.ui.theme.GisteTheme
 import dev.giste.geo.Distance
 import dev.giste.geo.GeoPoint
@@ -55,24 +50,17 @@ import dev.giste.roadbook.domain.roadbook.Waypoint
 import dev.giste.roadbook.domain.roadbook.WaypointNumber
 import dev.giste.roadbook.ui.theme.RoadbookTheme
 import dev.giste.roadbook.ui.waypoint.ROADBOOK_LINE_WIDTH
-import dev.giste.roadbook.ui.waypoint.ROW_ASPECT_RATIO
 import dev.giste.roadbook.ui.waypoint.formatKilometers
-
-/**
- * How many waypoint rows high the header is. It spans the whole width, as a waypoint row does,
- * and is taller, so it stands apart from the waypoints.
- */
-internal const val HEADER_HEIGHT_IN_ROWS: Float = 2f
 
 /**
  * The header of a roadbook: one cell across the whole width, above the first waypoint, at
  * [RoadbookPosition.HEADER][dev.giste.roadbook.domain.roadbook.RoadbookPosition.HEADER].
  *
- * It is drawn on the roadbook's paper with its line around it, as the waypoint rows, and shows the
- * information about [roadbook], one line each:
+ * It is drawn on the roadbook's paper with its line around it, as the waypoint rows, and is as
+ * high as what it shows, from top to bottom:
  *
- * - the app's [logo], if any, and the roadbook's name, or a placeholder when the file gives none.
- *   They take the height the other lines leave, so the name is as large as it can be;
+ * - the app's [logo], if any, across the whole width;
+ * - the roadbook's name, or a placeholder when the file gives none, on up to two lines;
  * - its description, on up to two lines, when there is one;
  * - where it starts and ends, when the file gives either;
  * - how many waypoints it has, and its length in kilometers.
@@ -82,8 +70,9 @@ internal const val HEADER_HEIGHT_IN_ROWS: Float = 2f
  *
  * @param roadbook the roadbook whose header this is.
  * @param modifier the modifier applied to the header.
- * @param logo the app's logo, drawn in a square as high as the name's line, or `null` for none.
- * `:roadbook` has no logo of its own: each app passes its own.
+ * @param logo the app's logo, or `null` for none. It is given the header's whole width and sets
+ * its own height, e.g. with an aspect ratio. `:roadbook` has no logo of its own: each app passes
+ * its own.
  */
 @Composable
 internal fun RoadbookHeader(
@@ -99,43 +88,31 @@ internal fun RoadbookHeader(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .aspectRatio(ROW_ASPECT_RATIO / HEADER_HEIGHT_IN_ROWS)
             .background(colors.surface)
             .border(width = ROADBOOK_LINE_WIDTH, color = colors.onSurface)
             .testTag(RoadbookViewerTestTags.HEADER)
             .padding(dimensions.spacingMedium),
         verticalArrangement = Arrangement.spacedBy(dimensions.spacingExtraSmall),
     ) {
-        Row(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(dimensions.spacingMedium),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (logo != null) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .aspectRatio(1f),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    logo()
-                }
-            }
-            AutoSizeText(
-                text = roadbook.name.ifBlank { stringResource(R.string.roadbook_header_untitled) },
-                color = ink,
-                style = typography.headlineLarge,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Start,
-                // Centered next to the logo.
+        if (logo != null) {
+            Box(
+                // More space under the logo than between the lines of text.
                 modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .wrapContentHeight(),
-            )
+                    .fillMaxWidth()
+                    .padding(bottom = dimensions.spacingSmall),
+                contentAlignment = Alignment.Center,
+            ) {
+                logo()
+            }
         }
+        Text(
+            text = roadbook.name.ifBlank { stringResource(R.string.roadbook_header_untitled) },
+            color = ink,
+            style = typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
         if (roadbook.description.isNotBlank()) {
             Text(
                 text = roadbook.description,
@@ -223,15 +200,22 @@ private val FULL_ROADBOOK = Roadbook(
 /** A roadbook whose file gives no information but its waypoints. */
 private val BARE_ROADBOOK = Roadbook(waypoints = SAMPLE_WAYPOINTS.take(1))
 
-/** A stand-in for an app's logo: a filled circle. */
+/** A stand-in for an app's logo: a wide rounded banner. */
 @Composable
 private fun SampleLogo() {
     Box(
         modifier = Modifier
-            .fillMaxSize()
-            .background(color = RoadbookTheme.colors.action, shape = CircleShape),
+            .fillMaxWidth()
+            .aspectRatio(SAMPLE_LOGO_ASPECT_RATIO)
+            .background(
+                color = RoadbookTheme.colors.action,
+                shape = RoundedCornerShape(GisteTheme.dimensions.spacingMedium),
+            ),
     )
 }
+
+/** The sample logo's width over its height, about that of a wordmark. */
+private const val SAMPLE_LOGO_ASPECT_RATIO: Float = 165f / 74f
 
 /** Both sample headers, one under the other: with a logo, and without one. */
 @Composable

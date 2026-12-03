@@ -18,9 +18,14 @@
 package dev.giste.roadbook.ui.viewer
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -31,6 +36,9 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.dp
 import dev.giste.core.ui.theme.GisteTheme
 import dev.giste.geo.Distance
 import dev.giste.roadbook.RoadbookStyle
@@ -44,6 +52,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 class RoadbookHeaderTest {
@@ -66,14 +75,17 @@ class RoadbookHeaderTest {
         waypoints = waypoints,
     )
 
-    private fun show(roadbook: Roadbook, logo: Boolean = false) {
+    private fun show(roadbook: Roadbook, logo: Boolean = false) = show(roadbook) { logo }
+
+    /** Shows the header of [roadbook], with the stand-in logo while [logo] says so. */
+    private fun show(roadbook: Roadbook, logo: () -> Boolean) {
         rule.setContent {
             GisteTheme {
                 RoadbookTheme(style = RoadbookStyle.APP_THEME) {
                     RoadbookHeader(
                         roadbook = roadbook,
-                        logo = if (logo) {
-                            { Box(modifier = Modifier.fillMaxSize().testTag(LOGO)) }
+                        logo = if (logo()) {
+                            { Box(modifier = Modifier.fillMaxWidth().height(LOGO_HEIGHT).testTag(LOGO)) }
                         } else {
                             null
                         },
@@ -84,8 +96,14 @@ class RoadbookHeaderTest {
     }
 
     /** Matches a text shown in the header. */
-    private fun inHeader(text: String) =
-        hasText(text) and hasAnyAncestor(hasTestTag(RoadbookViewerTestTags.HEADER))
+    private fun inHeader(text: String, substring: Boolean = false) =
+        hasText(text, substring = substring) and
+            hasAnyAncestor(hasTestTag(RoadbookViewerTestTags.HEADER))
+
+    /** The header's height, in pixels. */
+    private fun headerHeight(): Float =
+        rule.onNodeWithTag(RoadbookViewerTestTags.HEADER).fetchSemanticsNode().size.height
+            .toFloat()
 
     @Test
     fun header_fullRoadbook_showsEveryPiece() {
@@ -165,13 +183,42 @@ class RoadbookHeaderTest {
     }
 
     @Test
-    fun header_withLogo_logoIsSquareWithinHeader() {
+    fun header_withLogo_logoSpansTheWidthAboveTheName() {
         show(full, logo = true)
 
-        val logo = rule.onNodeWithTag(LOGO).fetchSemanticsNode().size
-        val header = rule.onNodeWithTag(RoadbookViewerTestTags.HEADER).fetchSemanticsNode().size
-        assertEquals(logo.width, logo.height)
-        assertTrue(logo.height < header.height)
+        val logo = rule.onNodeWithTag(LOGO).fetchSemanticsNode().boundsInRoot
+        val header = rule.onNodeWithTag(RoadbookViewerTestTags.HEADER)
+            .fetchSemanticsNode().boundsInRoot
+        val name = rule.onNode(inHeader("Stage 2")).fetchSemanticsNode().boundsInRoot
+        // As wide as the header's inside, the same padding on both sides.
+        assertEquals(logo.left - header.left, header.right - logo.right, TOLERANCE_PX)
+        assertTrue(logo.width > header.width * 0.8f)
+        assertTrue(logo.bottom <= name.top)
+    }
+
+    @Test
+    fun header_withLogo_isTallerByAtLeastTheLogo() {
+        var logo by mutableStateOf(false)
+        show(full, logo = { logo })
+        val withoutLogo = headerHeight()
+
+        logo = true
+        rule.waitForIdle()
+
+        val logoHeight = with(rule.density) { LOGO_HEIGHT.toPx() }
+        assertTrue(headerHeight() - withoutLogo >= logoHeight)
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun header_longName_isCutAfterTwoLines() {
+        show(full.copy(name = "Stage ".repeat(60)))
+
+        val layouts = mutableListOf<TextLayoutResult>()
+        rule.onNode(inHeader("Stage ".repeat(60).trim(), substring = true))
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        assertEquals(2, layouts.single().lineCount)
+        assertTrue(layouts.single().hasVisualOverflow)
     }
 
     @Test
@@ -197,5 +244,11 @@ class RoadbookHeaderTest {
     private companion object {
         /** The test's stand-in for an app's logo. */
         const val LOGO = "test_logo"
+
+        /** The stand-in logo's height. */
+        val LOGO_HEIGHT = 40.dp
+
+        /** Allowed difference between two positions, in pixels. */
+        const val TOLERANCE_PX = 1f
     }
 }
